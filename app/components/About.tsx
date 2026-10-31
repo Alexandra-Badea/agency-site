@@ -1,171 +1,71 @@
-'use client'
+import type { About as AboutContent } from "@/lib/content";
 
-import { useRef } from 'react'
-import Image from 'next/image'
-import { motion, useScroll, useTransform, useSpring } from 'motion/react'
-
-interface TeamMember { name: string; role: string; since: string }
-interface Stat        { label: string; value: string }
-
-interface AboutProps {
-  data?: {
-    heading?: string[]
-    paragraphs?: string[]
-    availabilityHeading?: string
-    availabilitySubtext?: string
-    teamMembers?: TeamMember[]
-    stats?: Stat[]
-  } | null
+/** A print test strip of the inks the studio owns, and what they make together */
+function InkStrip() {
+  const swatches = [
+    { name: "Fluorescent pink", className: "bg-pink" },
+    { name: "Yellow", className: "bg-yellow" },
+    { name: "Pink over yellow", className: "bg-overprint" },
+    { name: "Black", className: "bg-ink" },
+  ];
+  return (
+    <figure className="border-2 border-ink bg-sheet p-4 sm:p-5">
+      <figcaption className="kicker">Inks in the drum</figcaption>
+      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {swatches.map((s) => (
+          <li key={s.name}>
+            <span className={`grain block aspect-[4/3] border-[1.5px] border-ink ${s.className}`} aria-hidden="true" />
+            <span className="mt-2 block text-[0.85rem] font-semibold leading-tight">{s.name}</span>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
 }
 
-const defaultHeading    = ["WE'RE A STUDIO", 'OBSESSED WITH', 'REMARKABLE WORK.']
-const defaultParagraphs = [
-  'Founded with a single conviction: that design is a business tool, not a decoration. We built a studio around that belief — rigorous in strategy, uncompromising in craft, and fiercely curious about culture.',
-  'Today we work across identity, digital, editorial, and space. Our clients are founders, CMOs, and creative directors who understand that the best work comes from genuine partnership — not a brief and a deadline.',
-]
-const defaultTeam: TeamMember[] = [
-  { name: 'Mira Voss',    role: 'Founder & Creative Director', since: '2025' },
-  { name: 'Jonas Ekberg', role: 'Head of Strategy',            since: '2025' },
-  { name: 'Priya Nair',   role: 'Lead Designer',               since: '2025' },
-  { name: 'Félix Moreau', role: 'Digital Director',            since: '2025' },
-]
-const defaultStats: Stat[] = [
-  { label: 'Studio Size',     value: '14 People' },
-  { label: 'Avg. Engagement', value: '4 Months'  },
-  { label: 'HQ',              value: 'Berlin, DE' },
-  { label: 'Remote-ready',    value: 'Worldwide'  },
-]
-
-function ClipReveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+export function About({ about }: { about: AboutContent }) {
   return (
-    <div style={{ overflow: 'hidden' }}>
-      <motion.div
-        initial={{ y: '100%' }}
-        whileInView={{ y: '0%' }}
-        viewport={{ once: true, margin: '-40px' }}
-        transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}
-      >
-        {children}
-      </motion.div>
-    </div>
-  )
-}
-
-export function About({ data }: AboutProps) {
-  const imageRef = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: imageRef, offset: ['start end', 'end start'] })
-  const rawY   = useTransform(scrollYProgress, [0, 1], ['-10%', '10%'])
-  const imageY = useSpring(rawY, { stiffness: 80, damping: 30 })
-
-  const heading             = data?.heading?.length             ? data.heading             : defaultHeading
-  const paragraphs          = data?.paragraphs?.length          ? data.paragraphs          : defaultParagraphs
-  const team                = data?.teamMembers?.length         ? data.teamMembers         : defaultTeam
-  const stats               = data?.stats?.length               ? data.stats               : defaultStats
-  const availabilityHeading = data?.availabilityHeading         || 'Open for 2026 Projects'
-  const availabilitySubtext = data?.availabilitySubtext         || 'We accept 6–8 client engagements per year. Reach out early.'
-
-  return (
-    <section id="about" style={{ background: '#141414', borderTop: '1px solid rgba(240,237,232,0.08)' }}>
-      <div className="section-pad" style={{ maxWidth: 1400, margin: '0 auto', padding: '120px 40px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'start' }} className="about-grid">
-
-          {/* Left */}
-          <div>
-            <div style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#c8ff00', marginBottom: 16 }}>
-              About the Studio
-            </div>
-
-            <h2 style={{ fontFamily: "'Archivo Black', sans-serif", fontSize: 'clamp(36px,4.5vw,58px)', color: '#f0ede8', letterSpacing: '-0.03em', lineHeight: 0.95, margin: '0 0 40px 0' }}>
-              {heading.map((line, i) => (
-                <ClipReveal key={i} delay={i * 0.1}>
-                  <span style={{ display: 'block' }}>{line}</span>
-                </ClipReveal>
-              ))}
-            </h2>
-
-            {paragraphs.map((para, i) => (
-              <motion.p
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.3 + i * 0.15 }}
-                style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 15, lineHeight: 1.8, color: '#888880', margin: i < paragraphs.length - 1 ? '0 0 20px 0' : 0 }}
-              >
-                {para}
-              </motion.p>
+    <section id="studio" className="border-b-2 border-ink" aria-labelledby="studio-title">
+      <div className="wrap grid gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+        <div>
+          <p className="kicker">The studio</p>
+          <h2 id="studio-title" className="font-display mt-4 text-[clamp(2.6rem,7vw,6rem)] leading-[1]">
+            {about.heading}
+          </h2>
+          <div className="mt-8 max-w-[60ch] space-y-5 text-[1.15rem] leading-relaxed">
+            {about.paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
             ))}
-
-            {/* Team */}
-            <div style={{ marginTop: 60 }}>
-              <div style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#888880', marginBottom: 24 }}>
-                The Team
-              </div>
-              {team.map((member, i) => (
-                <motion.div
-                  key={member.name}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 0', borderTop: '1px solid rgba(240,237,232,0.08)', gap: 16 }}
-                >
-                  <div>
-                    <div style={{ fontFamily: "'Archivo Black', sans-serif", fontSize: 16, color: '#f0ede8', letterSpacing: '-0.01em' }}>{member.name}</div>
-                    <div style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, color: '#888880', marginTop: 3 }}>{member.role}</div>
-                  </div>
-                  <div style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, color: '#c8ff00', letterSpacing: '0.1em' }}>
-                    Since &apos;{member.since}
-                  </div>
-                </motion.div>
-              ))}
-              <div style={{ borderTop: '1px solid rgba(240,237,232,0.08)' }} />
-            </div>
           </div>
+        </div>
 
-          {/* Right — image placeholder + stats */}
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8 }}>
-            <div ref={imageRef} style={{ position: 'relative', overflow: 'hidden' }}>
-              <motion.div
-                style={{
-                  width: '100%', paddingBottom: '125%',
-                  y: imageY, scale: 1.15, willChange: 'transform', position: 'relative',
-                }}
-              >
-                <Image
-                  src="/about_section.jpg"
-                  alt="About the studio"
-                  fill
-                  style={{ objectFit: 'cover' }}
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  priority
-                />
-              </motion.div>
-
-              <div style={{ position: 'absolute', bottom: 24, left: 24, right: 24, padding: '20px 24px', background: 'rgba(10,10,10,0.7)', backdropFilter: 'blur(8px)', border: '1px solid rgba(240,237,232,0.1)' }}>
-                <div style={{ fontFamily: "'Archivo Black', sans-serif", fontSize: 18, color: '#c8ff00', marginBottom: 4 }}>{availabilityHeading}</div>
-                <div style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 13, color: '#888880' }}>{availabilitySubtext}</div>
-              </div>
-            </div>
-
-            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-              {stats.map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
-                  style={{ background: '#1c1c1c', padding: '20px 24px', border: '1px solid rgba(240,237,232,0.06)' }}
-                >
-                  <div style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#888880', marginBottom: 8 }}>{item.label}</div>
-                  <div style={{ fontFamily: "'Archivo Black', sans-serif", fontSize: 20, color: '#f0ede8', letterSpacing: '-0.01em' }}>{item.value}</div>
-                </motion.div>
+        <div className="flex flex-col gap-10 lg:pt-4">
+          <InkStrip />
+          {about.facts.length > 0 && (
+            <dl className="grid grid-cols-2 border-t-2 border-ink">
+              {about.facts.map((f, i) => (
+                <div key={f.label} className={`border-b-2 border-ink py-4 ${i % 2 === 0 ? "pr-4" : "border-l-2 pl-4"}`}>
+                  <dt className="text-[0.75rem] font-bold uppercase tracking-[0.08em] text-ink-soft [font-stretch:115%]">{f.label}</dt>
+                  <dd className="font-display mt-2 text-[clamp(1.6rem,3vw,2.25rem)]">{f.value}</dd>
+                </div>
               ))}
+            </dl>
+          )}
+          {about.team.length > 0 && (
+            <div>
+              <h3 className="kicker">Who you&apos;ll work with</h3>
+              <ul className="mt-4">
+                {about.team.map((p) => (
+                  <li key={p.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-ink/25 py-3">
+                    <span className="text-[1.1rem] font-semibold">{p.name}</span>
+                    <span className="text-ink-soft">{p.role}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </motion.div>
+          )}
         </div>
       </div>
     </section>
-  )
+  );
 }

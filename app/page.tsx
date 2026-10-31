@@ -1,44 +1,39 @@
-import { client } from '@/sanity/lib/client'
-import { HERO_QUERY, SERVICES_QUERY, CASE_STUDIES_QUERY, ABOUT_QUERY, PROCESS_QUERY } from '@/sanity/lib/queries'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import { Marquee } from './components/Marquee'
-import CaseStudies from './components/CaseStudies'
-import Services from './components/Services'
-import { About } from './components/About'
-import { Process } from './components/Process'
-import { CtaBanner } from './components/CtaBanner'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import { Cursor } from './components/Cursor'
-import { Grain } from './components/Grain'
+import { getAbout, getCaseStudies, getHero, getProcess, getServices } from "@/lib/data";
+
+import { About } from "./components/About";
+import { Contact } from "./components/Contact";
+import { Footer } from "./components/Footer";
+import { Header } from "./components/Header";
+import { Hero } from "./components/Hero";
+import { Process } from "./components/Process";
+import { Services } from "./components/Services";
+import { SkipLink } from "./components/SkipLink";
+import { Work } from "./components/Work";
+
+export const revalidate = 60;
 
 export default async function Home() {
-  const [hero, services, caseStudies, about, processSteps] = await Promise.all([
-    client.fetch(HERO_QUERY),
-    client.fetch(SERVICES_QUERY),
-    client.fetch(CASE_STUDIES_QUERY),
-    client.fetch(ABOUT_QUERY),
-    client.fetch(PROCESS_QUERY),
-  ])
+  const [hero, studies, services, about, steps] = await Promise.all([
+    getHero(),
+    getCaseStudies(),
+    getServices(),
+    getAbout(),
+    getProcess(),
+  ]);
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', overflowX: 'hidden' }}>
-      <Cursor />
-      <Grain />
-      <Navbar />
-      <Hero
-        subheadline={hero?.subheadline ?? ''}
-        ctaText={hero?.ctaText ?? ''}
-      />
-      <Marquee />
-      <CaseStudies caseStudies={caseStudies ?? []} />
-      <Services services={services ?? []} />
-      <About data={about ?? null} />
-      <Process steps={processSteps ?? []} />
-      <CtaBanner />
-      <Contact />
+    <>
+      <SkipLink />
+      <Header />
+      <main id="main">
+        <Hero content={hero} />
+        <Work studies={studies} />
+        <Services services={services} />
+        <About about={about} />
+        <Process steps={steps} />
+        <Contact />
+      </main>
       <Footer />
-    </div>
-  )
+    </>
+  );
 }
