@@ -1,28 +1,35 @@
 'use client'
 
 /**
- * This configuration is used to for the Sanity Studio that’s mounted on the `\app\studio\[[...tool]]\page.tsx` route
+ * The Sanity Studio that's mounted on the /studio route
  */
 
-import {visionTool} from '@sanity/vision'
-import {defineConfig} from 'sanity'
-import {structureTool} from 'sanity/structure'
+import { visionTool } from '@sanity/vision'
+import { defineConfig } from 'sanity'
+import { structureTool } from 'sanity/structure'
 
-// Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
-import {apiVersion, dataset, projectId} from './sanity/env'
-import {schema} from './sanity/schemaTypes'
-import {structure} from './sanity/structure'
+import { apiVersion, dataset, projectId } from './sanity/env'
+import { schema, singletons } from './sanity/schemaTypes'
+import { structure } from './sanity/structure'
+
+const isSingleton = (type: string) => (singletons as readonly string[]).includes(type)
 
 export default defineConfig({
   basePath: '/studio',
-  projectId,
-  dataset,
-  // Add and edit the content schema in the './sanity/schemaTypes' folder
-  schema,
-  plugins: [
-    structureTool({structure}),
-    // Vision is for querying with GROQ from inside the Studio
-    // https://www.sanity.io/docs/the-vision-plugin
-    visionTool({defaultApiVersion: apiVersion}),
-  ],
+  title: 'Nova Studio',
+  // The studio page shows a setup note instead when these are missing
+  projectId: projectId || 'not-configured',
+  dataset: dataset || 'production',
+  schema: {
+    ...schema,
+    // The opening and studio sections are single documents: no "new document" for them
+    templates: (templates) => templates.filter(({ schemaType }) => !isSingleton(schemaType)),
+  },
+  document: {
+    actions: (actions, { schemaType }) =>
+      isSingleton(schemaType)
+        ? actions.filter(({ action }) => action && ['publish', 'discardChanges', 'restore'].includes(action))
+        : actions,
+  },
+  plugins: [structureTool({ structure }), visionTool({ defaultApiVersion: apiVersion })],
 })

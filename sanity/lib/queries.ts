@@ -1,63 +1,39 @@
 import { defineQuery } from 'next-sanity'
 
-export const HERO_QUERY = defineQuery(
-  `*[_type == "hero"][0]{
-    headline,
-    subheadline,
-    ctaText,
-    backgroundImage
-  }`
-)
-
-export const SERVICES_QUERY = defineQuery(
-  `*[_type == "service"]{
-    _id,
-    title,
-    description,
-    icon,
-    tags
-  }`
-)
-
-export const CASE_STUDIES_QUERY = defineQuery(
-  `*[_type == "caseStudy"] | order(order asc){
-    _id,
-    title,
-    client,
-    year,
-    "coverImageUrl": coverImage.asset->url,
-    tags,
-    summary,
-    accentColor,
-    size,
-    order
-  }`
-)
+// The opening and studio sections are single documents with fixed ids
+export const HERO_QUERY = defineQuery(`*[_id == "hero"][0]{ lineOne, lineTwo, subheadline, availability }`)
 
 export const ABOUT_QUERY = defineQuery(
-  `*[_type == "about"][0]{
-    heading,
-    paragraphs,
-    availabilityHeading,
-    availabilitySubtext,
-    teamMembers[]{
-      name,
-      role,
-      since
-    },
-    stats[]{
-      label,
-      value
-    }
-  }`
+  `*[_id == "about"][0]{ heading, paragraphs, team[]{ name, role }, facts[]{ label, value } }`
+)
+
+// Lists only count documents that have everything the page needs
+export const SERVICES_QUERY = defineQuery(
+  `*[_type == "service" && defined(title) && defined(description) && defined(order)] | order(order asc){ title, description, tags }`
 )
 
 export const PROCESS_QUERY = defineQuery(
-  `*[_type == "process"] | order(order asc){
-    _id,
-    num,
+  `*[_type == "step" && defined(title) && defined(description) && defined(order)] | order(order asc){ title, duration, description }`
+)
+
+export const CASE_STUDIES_QUERY = defineQuery(
+  `*[_type == "caseStudy" && defined(slug.current) && defined(client) && defined(title) && defined(summary)] | order(order asc){
+    "slug": slug.current,
+    client,
+    sector,
     title,
-    duration,
-    description
+    year,
+    services,
+    summary,
+    challenge,
+    approach,
+    outcome,
+    results[]{ value, label },
+    posterKind,
+    inkOne,
+    inkTwo,
+    posterWords,
+    "coverImageUrl": coverImage.asset->url,
+    "coverImageAlt": coverImage.alt
   }`
 )
