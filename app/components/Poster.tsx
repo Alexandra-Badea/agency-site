@@ -6,7 +6,15 @@ import type { Ink, PosterKind } from "@/lib/content";
  * a few pixels out of register, like a real riso pass.
  */
 
-const INK: Record<Ink, string> = { pink: "#ff48b0", yellow: "#ffe800", black: "#231f20" };
+const INK: Record<Ink, string> = {
+  pink: "#ff48b0",
+  yellow: "#ffe800",
+  black: "#231f20",
+  blue: "#3255a4",
+  red: "#f15060",
+  orange: "#ff6c2f",
+  teal: "#00838a",
+};
 const W = 400;
 const H = 500;
 const TEXT_X = 34;
@@ -61,6 +69,9 @@ function Words({ words, color }: { words: string[]; color: string }) {
     </g>
   );
 }
+
+/** Rounded so the server and the browser draw exactly the same path */
+const n = (v: number) => Math.round(v * 100) / 100;
 
 const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
@@ -124,7 +135,7 @@ function shapes(kind: PosterKind, id: string, a: string, b: string, dots: (ink: 
         const from = ((-44 + i * 13) * Math.PI) / 180;
         const to = from + (6.5 * Math.PI) / 180;
         const L = 640;
-        return `M${apex.x} ${apex.y}L${apex.x + L * Math.sin(from)} ${apex.y + L * Math.cos(from)}L${apex.x + L * Math.sin(to)} ${apex.y + L * Math.cos(to)}Z`;
+        return `M${apex.x} ${apex.y}L${n(apex.x + L * Math.sin(from))} ${n(apex.y + L * Math.cos(from))}L${n(apex.x + L * Math.sin(to))} ${n(apex.y + L * Math.cos(to))}Z`;
       }).join("");
       return {
         a: <circle cx={200} cy={200} r={140} fill={a} />,
@@ -163,7 +174,7 @@ function shapes(kind: PosterKind, id: string, a: string, b: string, dots: (ink: 
       const spokes = (cx: number, cy: number) =>
         Array.from({ length: 8 }, (_, i) => {
           const t = (i * Math.PI) / 8;
-          return `M${cx - 62 * Math.cos(t)} ${cy - 62 * Math.sin(t)}L${cx + 62 * Math.cos(t)} ${cy + 62 * Math.sin(t)}`;
+          return `M${n(cx - 62 * Math.cos(t))} ${n(cy - 62 * Math.sin(t))}L${n(cx + 62 * Math.cos(t))} ${n(cy + 62 * Math.sin(t))}`;
         }).join("");
       return {
         a: (
@@ -236,9 +247,6 @@ export function Poster({
             </pattern>
           )),
         )}
-        <pattern id={`${id}-grain`} width={180} height={180} patternUnits="userSpaceOnUse">
-          <image href="/grain.png" width={180} height={180} />
-        </pattern>
       </defs>
       <rect width={W} height={H} fill="#f8f7f3" />
       <g data-ink="a">
@@ -249,7 +257,6 @@ export function Poster({
         {layers.b}
         {layers.wordsOn !== "a" && <Words words={words} color={b} />}
       </g>
-      <rect width={W} height={H} fill={`url(#${id}-grain)`} />
     </svg>
   );
 }

@@ -1,39 +1,83 @@
 import Link from "next/link";
 
-import { navLinks } from "./Header";
-import { Mark } from "./Logo";
+import { caseStudies, type CaseStudy } from "@/lib/content";
 
-export function Footer() {
+import { BerlinClock } from "./BerlinClock";
+import { Arrow } from "./Icons";
+import { Logo } from "./Logo";
+
+const columnsFor = (work: Pick<CaseStudy, "slug" | "client">[]) => [
+  {
+    title: "Studio",
+    links: [
+      { href: "/#about", label: "About" },
+      { href: "/#services", label: "Services" },
+      { href: "/#process", label: "Process" },
+    ],
+  },
+  { title: "Work", links: work.map((c) => ({ href: `/work/${c.slug}`, label: c.client })) },
+  {
+    title: "Contact",
+    links: [
+      { href: "/#contact", label: "Start a project" },
+      { href: "/#contact", label: "Say hello" },
+    ],
+  },
+];
+
+export function Footer({ work = caseStudies }: { work?: Pick<CaseStudy, "slug" | "client">[] }) {
+  const columns = columnsFor(work);
   return (
-    <footer className="bg-ink text-paper">
-      <div className="wrap py-12 md:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-10">
-          <div className="flex items-end gap-4">
-            <Mark className="mb-[0.6em] h-[clamp(2.5rem,6vw,4.5rem)] w-auto" />
-            <p className="font-display text-[clamp(5rem,20vw,15rem)] leading-[0.78]">Nova</p>
-          </div>
-          <nav aria-label="Footer">
-            <ul className="grid grid-cols-2 gap-x-10 gap-y-2 text-[0.85rem] font-bold uppercase tracking-[0.06em] [font-stretch:112%]">
-              {[...navLinks, { href: "/#contact", label: "Start a project" }].map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="inline-block py-1.5 decoration-pink decoration-2 underline-offset-4 hover:underline">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-        <div className="mt-10 flex flex-wrap items-start justify-between gap-x-10 gap-y-3 border-t border-paper/25 pt-6 text-[0.95rem] text-paper/80">
-          <p className="max-w-[62ch]">
-            Nova Studio is a made-up studio, and so are its clients. This website was designed and built by{" "}
-            <a href="https://pagesbyalexa.com" className="link-ink text-paper">
-              Pages by Alexa
-            </a>
-            .
+    <footer className="cv-auto relative overflow-hidden border-t border-line pt-20 md:pt-28">
+      <div className="wrap relative grid gap-14 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <Logo className="text-[2rem]" />
+          <p className="mt-5 max-w-[34ch] text-mute">A creative studio building brands that move culture. Based in Berlin, working across Europe.</p>
+          <p className="mt-8 flex items-center gap-3 text-[0.9rem]">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime/60 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-lime" />
+            </span>
+            <span className="text-mute">Berlin</span> <BerlinClock />
           </p>
-          <p>© 2026</p>
         </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:col-span-7">
+          {columns.map((c) => (
+            <div key={c.title}>
+              <h2 className="label">{c.title}</h2>
+              <ul className="mt-5 space-y-3">
+                {c.links.map((l) => (
+                  <li key={l.label}>
+                    <Link href={l.href} prefetch={false} className="link-draw text-bone/85 hover:text-lime">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      {/* The wordmark, as wide as the page */}
+      <p
+        className="display deco sd-up pointer-events-none mt-20 select-none whitespace-nowrap text-center text-[31vw] leading-[0.78] tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_rgb(200_255_0/0.35)] md:mt-28"
+        data-text="Nova"
+        aria-hidden="true"
+      />
+
+      <div className="wrap relative flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line py-7 text-[0.85rem] text-mute">
+        <p>© 2026 Nova Studio</p>
+        <p className="max-w-[60ch]">
+          A made-up studio with made-up clients. Designed and built by{" "}
+          <a href="https://pagesbyalexa.com" className="link-draw text-bone hover:text-lime">
+            Pages by Alexa
+          </a>
+          .
+        </p>
+        <a href="#main" className="link-draw inline-flex items-center gap-2 text-bone hover:text-lime">
+          Back to top <Arrow dir="up" />
+        </a>
       </div>
     </footer>
   );

@@ -1,195 +1,370 @@
 @import "tailwindcss";
 
 /*
- * Nova Studio prints in three risograph inks on off-white paper. Where two inks overlap they multiply,
- * like they do on a real riso: pink over yellow makes red-orange, anything under black stays black.
+ * Nova Studio: near-black, warm bone text and one acid lime accent.
+ * Archivo Black for display, Instrument Sans for everything you read.
  */
 @theme {
-  --color-paper: #eeeeea;
-  --color-sheet: #f8f7f3;
-  --color-ink: #231f20;
-  --color-ink-soft: #57514f;
-  --color-pink: #ff48b0;
-  --color-pink-deep: #c4137a;
-  --color-yellow: #ffe800;
-  --color-overprint: #ff4200;
+  --color-night: #0a0a0a;
+  --color-coal: #121212;
+  --color-card: #1a1a1a;
+  --color-bone: #f0ede8;
+  --color-mute: #8a8a83;
+  --color-line: rgb(240 237 232 / 0.12);
+  --color-lime: #c8ff00;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo-black), "Arial Black", sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
-  --animate-roll-in: roll-in 0.22s ease-out;
-}
-
-@keyframes roll-in {
-  from { opacity: 0; transform: translateY(-6px); }
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 5.5rem;
+    background: var(--color-night);
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
   /* Past 1920px everything grows with the screen, so a big monitor sees the same composition as a laptop */
   @media (min-width: 1920px) {
     html { font-size: calc(100vw / 120); }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
-  }
   body {
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--color-night);
+    color: var(--color-bone);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    font-stretch: 100%;
+    font-size: 1rem;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
-  ::selection { background: var(--color-yellow); color: var(--color-ink); }
+  /* Film grain over everything; static, so it costs nothing to scroll */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    background-image: url("/grain-dark.png");
+    background-size: 220px 220px;
+  }
+  ::selection { background: var(--color-lime); color: var(--color-night); }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 6px var(--color-yellow);
+    outline: 2px solid var(--color-lime);
+    outline-offset: 4px;
   }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.9em;
-    background: rgb(35 31 32 / 0.07);
-    padding: 0.1em 0.3em;
-    border-radius: 3px;
+    color: var(--color-lime);
   }
 }
 
 @layer components {
   .wrap {
     width: 100%;
-    max-width: 90rem;
+    max-width: 88rem;
     margin-inline: auto;
-    padding-inline: clamp(1rem, 4vw, 3rem);
+    padding-inline: clamp(1.25rem, 4vw, 3.75rem);
   }
 
-  /* The poster voice: Archivo squeezed to its narrowest and heaviest */
-  .font-display {
-    font-weight: 880;
-    font-stretch: 64%;
+  .display {
+    font-family: var(--font-display);
     text-transform: uppercase;
-    letter-spacing: -0.005em;
-    line-height: 0.9;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
   }
 
-  /* Small labels go the other way: wide and spaced out */
-  .kicker {
-    display: inline-flex;
+  /* The lime label with a rule in front, used above every section */
+  .eyebrow {
+    display: flex;
     align-items: center;
-    gap: 0.6em;
-    font-size: 0.78rem;
-    font-weight: 650;
-    font-stretch: 120%;
-    letter-spacing: 0.08em;
+    gap: 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     line-height: 1.3;
     text-transform: uppercase;
+    color: var(--color-lime);
   }
-  .kicker::before {
+  .eyebrow::before {
     content: "";
-    width: 0.7em;
-    height: 0.7em;
+    width: 2rem;
+    height: 1px;
     flex: none;
     background: currentColor;
   }
 
-  /* Buttons print slightly out of register when you point at them */
+  .label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+
+  /* Buttons fill from the left when you point at them */
   .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
     min-height: 3.25rem;
-    padding: 0 1.4rem;
-    border: 2px solid var(--color-ink);
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font-weight: 700;
-    font-stretch: 112%;
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
+    padding: 0 1.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     white-space: nowrap;
-    box-shadow: 0 0 0 var(--color-pink);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    transition: color 0.45s var(--ease-out-expo), border-color 0.45s var(--ease-out-expo);
   }
-  .btn:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 5px 5px 0 var(--color-pink);
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.55s var(--ease-out-expo);
   }
-  .btn:active { transform: none; box-shadow: 0 0 0 var(--color-pink); }
-  .btn-outline { background: transparent; color: var(--color-ink); }
-  .btn-outline:hover { background: var(--color-sheet); box-shadow: 5px 5px 0 var(--color-yellow); }
-  .btn-on-ink { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
-  .btn-on-ink:hover { box-shadow: 5px 5px 0 var(--color-pink); }
+  .btn:hover::before { transform: scaleX(1); transform-origin: left; }
+  .btn svg { transition: transform 0.45s var(--ease-out-expo); }
+  .btn:hover svg { transform: translateX(4px); }
 
-  .link-ink {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-    text-decoration-color: var(--color-pink);
-    transition: text-decoration-color 0.15s;
-  }
-  .link-ink:hover { text-decoration-color: currentColor; }
+  .btn-lime { background: var(--color-lime); color: var(--color-night); }
+  .btn-lime::before { background: var(--color-bone); }
 
-  /* Flood-colour sections get the same uneven ink as the posters */
-  .grain { background-image: url("/grain.png"); background-size: 180px 180px; }
+  .btn-line { border: 1px solid rgb(240 237 232 / 0.25); color: var(--color-bone); }
+  .btn-line::before { background: var(--color-lime); }
+  .btn-line:hover { color: var(--color-night); border-color: var(--color-lime); }
+
+  .btn-dark { background: var(--color-night); color: var(--color-lime); }
+  .btn-dark::before { background: var(--color-bone); }
+  .btn-dark:hover { color: var(--color-night); }
+
+  /* An underline that draws in from the left */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+    transition: background-size 0.5s var(--ease-out-expo), color 0.3s;
+    padding-bottom: 2px;
+  }
+  .link-draw:hover { background-size: 100% 1px; }
+
+  /* The giant faint word behind a section */
+  .ghost {
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: -0.04em;
+    line-height: 0.8;
+    color: rgb(200 255 0 / 0.035);
+  }
+
+  /* Decorative words are drawn from data-text, so they stay out of the page's text */
+  .ghost::before,
+  .deco::before { content: attr(data-text); }
+
+  /* Below-the-fold sections skip layout and paint until they're near the screen */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
+  .hairline-grid {
+    background-image:
+      linear-gradient(rgb(240 237 232 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(240 237 232 / 0.045) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+  }
 }
 
-/* ── The headline, printed in three passes that land in register ── */
-.riso-line {
+/* ── The headline rises word by word ── */
+.rise {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.rise > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .rise > span {
+    animation: rise 1s var(--ease-out-expo) both;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 55ms);
+  }
+  .fade-in {
+    animation: fade-in 0.9s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+/* Words start partly showing, so the headline counts as painted from the first frame */
+@keyframes rise {
+  from { transform: translateY(62%); opacity: 0.35; }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* ── Work covers: posters floating over the client's colour ── */
+.cover {
+  container-type: size;
   position: relative;
-  display: block;
+  overflow: hidden;
+  background-color: #111;
+  background-image:
+    radial-gradient(120% 90% at 70% 25%, color-mix(in oklab, var(--accent) 38%, transparent), transparent 62%),
+    radial-gradient(80% 70% at 15% 100%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%),
+    linear-gradient(rgb(240 237 232 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(240 237 232 / 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 2.5rem 2.5rem, 2.5rem 2.5rem;
+  perspective: 1400px;
 }
-.riso-line > [data-pass] {
+.cover-stage {
   position: absolute;
   inset: 0;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  user-select: none;
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--ease-out-expo);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
 }
-/* Black is the last pass, printed on top; the colour passes stay a hair out of register */
-.riso-line > .riso-key { position: relative; z-index: 1; }
-.riso-line > [data-pass="pink"] { color: var(--color-pink); transform: translate(-0.016em, 0.011em); }
-.riso-line > [data-pass="yellow"] { color: var(--color-yellow); transform: translate(0.014em, -0.009em); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .riso-line > [data-pass="pink"] { animation: register-pink 1.3s cubic-bezier(0.16, 0.84, 0.24, 1) 0.15s both; }
-  .riso-line > [data-pass="yellow"] { animation: register-yellow 1.3s cubic-bezier(0.16, 0.84, 0.24, 1) 0.15s both; }
-  .riso-line + .riso-line > [data-pass] { animation-delay: 0.3s; }
-}
-@keyframes register-pink {
-  from { transform: translate(-0.16em, 0.09em); }
-}
-@keyframes register-yellow {
-  from { transform: translate(0.14em, -0.1em); }
-}
-
-/* ── Posters: the second ink slides out of register on hover ── */
-.poster [data-ink] {
-  mix-blend-mode: multiply;
-  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+.cover-sheet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: var(--h, 74cqh);
+  aspect-ratio: 4 / 5;
+  background: #f8f7f3;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.25),
+    0 30px 60px -20px rgb(0 0 0 / 0.7);
+  transform:
+    translate(-50%, -50%)
+    translate3d(var(--x, 0cqw), var(--y, 0cqh), var(--z, 0px))
+    rotate(var(--r, 0deg));
+  transition: transform 0.9s var(--ease-out-expo);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .poster-card:hover [data-ink="b"],
-  .poster-card:focus-visible [data-ink="b"] { transform: translate(7px, -5px); }
-  .poster-card:hover [data-ink="a"],
-  .poster-card:focus-visible [data-ink="a"] { transform: translate(-4px, 3px); }
+  .work-card:hover .cover-sheet,
+  .work-card:focus-visible .cover-sheet {
+    transform:
+      translate(-50%, -50%)
+      translate3d(calc(var(--x, 0cqw) * 1.25), calc(var(--y, 0cqh) - 2.5cqh), calc(var(--z, 0px) + 40px))
+      rotate(calc(var(--r, 0deg) * 1.5));
+  }
 }
 
-/* ── Service titles stretch out when you point at them ── */
-.stretch-title {
-  font-stretch: 64%;
-  transition: font-stretch 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s;
+/* Poster inks multiply where they overlap, like a real riso print */
+.poster [data-ink] { mix-blend-mode: multiply; }
+
+/* ── The badge's ring of text turns with the scroll (see .sd-spin) ── */
+.badge-text { transform-origin: 50% 50%; }
+
+/* ── Hero deck: posters that shuffle ── */
+.deck-card {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.9s var(--ease-out-expo),
+    opacity 0.6s ease,
+    filter 0.6s ease;
+  will-change: transform;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .stretch-row:hover .stretch-title { font-stretch: 92%; }
+
+/* ── Scroll-driven motion, where the browser supports it (elsewhere everything is simply visible) ── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-up {
+      animation: sd-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .sd-lit {
+      animation: sd-lit linear both;
+      animation-timeline: view();
+      animation-range: cover 18% cover 42%;
+    }
+    .sd-drift-left {
+      animation: sd-drift-left linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .sd-drift-right {
+      animation: sd-drift-right linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .sd-parallax {
+      animation: sd-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .sd-hero-out {
+      animation: sd-hero-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .sd-grow-x {
+      transform-origin: left;
+      animation: sd-grow-x linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 55%;
+    }
+    .sd-spin {
+      animation: sd-spin linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes sd-up {
+  from { opacity: 0; transform: translateY(3rem); }
+}
+@keyframes sd-lit {
+  from { color: rgb(240 237 232 / 0.18); }
+  to { color: var(--color-bone); }
+}
+@keyframes sd-drift-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-28%); }
+}
+@keyframes sd-drift-right {
+  from { transform: translateX(-28%); }
+  to { transform: translateX(0); }
+}
+@keyframes sd-parallax {
+  from { transform: translateY(-7%) scale(1.08); }
+  to { transform: translateY(7%) scale(1.08); }
+}
+@keyframes sd-hero-out {
+  to { transform: translateY(12vh); opacity: 0.15; }
+}
+@keyframes sd-grow-x {
+  from { transform: scaleX(0); }
+}
+@keyframes sd-spin {
+  to { transform: rotate(540deg); }
+}
+
+/* ── Custom cursor, only with a mouse ── */
+.cursor { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * { cursor: none !important; }
+  html.has-cursor input,
+  html.has-cursor textarea { cursor: text !important; }
+  html.has-cursor .cursor { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -200,20 +375,88 @@
   }
 }
 
-/* ── The 404 keeps slipping in and out of register, like a sheet caught in the rollers ── */
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+.cursor-ring-inner {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
+  border: 1px solid rgb(200 255 0 / 0.6);
+  border-radius: 50%;
+  transition: width 0.45s var(--ease-out-expo), height 0.45s var(--ease-out-expo), margin 0.45s var(--ease-out-expo),
+    background-color 0.3s, border-color 0.3s, opacity 0.3s;
+}
+.cursor-ring-inner span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-night);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cursor-dot::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--color-lime);
+  transition: opacity 0.2s;
+}
+.cursor[data-visible="false"] { opacity: 0; }
+.cursor { transition: opacity 0.3s; }
+.cursor[data-state="link"] .cursor-ring-inner {
+  width: 4rem;
+  height: 4rem;
+  margin: -2rem 0 0 -2rem;
+  background: rgb(200 255 0 / 0.12);
+}
+.cursor[data-state="link"] .cursor-dot::before { opacity: 0; }
+.cursor[data-state="label"] .cursor-ring-inner {
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: -3.25rem 0 0 -3.25rem;
+  background: var(--color-lime);
+  border-color: var(--color-lime);
+}
+.cursor[data-state="label"] .cursor-ring-inner span { opacity: 1; }
+.cursor[data-state="label"] .cursor-dot::before,
+.cursor[data-state="text"] .cursor-dot::before { opacity: 0; }
+.cursor[data-state="text"] .cursor-ring-inner { opacity: 0; }
+
+/* ── The 404 flickers between lime and bone, like a sign about to go out ── */
+.glitch { position: relative; }
+.glitch::before,
+.glitch::after {
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.glitch::before { color: var(--color-lime); clip-path: inset(0 0 62% 0); transform: translateX(-0.015em); }
+.glitch::after { color: rgb(240 237 232 / 0.35); clip-path: inset(58% 0 0 0); transform: translateX(0.02em); }
 @media (prefers-reduced-motion: no-preference) {
-  .riso-jam .riso-line > [data-pass="pink"] {
-    animation: register-pink 1.3s cubic-bezier(0.16, 0.84, 0.24, 1) 0.15s both, jam-pink 3.4s ease-in-out 1.6s infinite alternate;
-  }
-  .riso-jam .riso-line > [data-pass="yellow"] {
-    animation: register-yellow 1.3s cubic-bezier(0.16, 0.84, 0.24, 1) 0.15s both, jam-yellow 2.9s ease-in-out 1.6s infinite alternate;
-  }
+  .glitch::before { animation: glitch-a 3.2s steps(1) infinite; }
+  .glitch::after { animation: glitch-b 2.7s steps(1) infinite; }
 }
-@keyframes jam-pink {
-  0% { transform: translate(-0.016em, 0.011em); }
-  100% { transform: translate(-0.05em, 0.03em); }
+@keyframes glitch-a {
+  0%, 82%, 100% { clip-path: inset(0 0 62% 0); transform: translateX(-0.015em); }
+  84% { clip-path: inset(18% 0 50% 0); transform: translateX(0.04em); }
+  88% { clip-path: inset(40% 0 30% 0); transform: translateX(-0.05em); }
+  92% { clip-path: inset(5% 0 80% 0); transform: translateX(0.02em); }
 }
-@keyframes jam-yellow {
-  0% { transform: translate(0.014em, -0.009em); }
-  100% { transform: translate(0.045em, -0.02em); }
+@keyframes glitch-b {
+  0%, 76%, 100% { clip-path: inset(58% 0 0 0); transform: translateX(0.02em); }
+  80% { clip-path: inset(70% 0 10% 0); transform: translateX(-0.04em); }
+  86% { clip-path: inset(48% 0 35% 0); transform: translateX(0.05em); }
 }

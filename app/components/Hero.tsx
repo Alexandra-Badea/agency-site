@@ -1,56 +1,96 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
-import type { Hero as HeroContent } from "@/lib/content";
+import type { About, CaseStudy, Hero as HeroContent } from "@/lib/content";
 
-import { RisoLine } from "./RisoText";
+import { Badge } from "./Badge";
+import { HeroDeck } from "./HeroDeck";
+import { Arrow } from "./Icons";
+import { Poster } from "./Poster";
 
-/** The pink and yellow inks from the mark, printed big */
-function Inks({ className = "" }: { className?: string }) {
+/** Splits a headline into words that rise in one after another; the accent word is lime */
+function Headline({ text, accent }: { text: string; accent: string }) {
+  const words = text.split(/\s+/);
+  const accentKey = accent.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   return (
-    <svg viewBox="0 0 600 600" className={className} aria-hidden="true">
-      <defs>
-        <pattern id="hero-dots" width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
-          <circle cx={4.5} cy={4.5} r={3.1} fill="#ff48b0" />
-        </pattern>
-      </defs>
-      <circle cx={345} cy={270} r={245} fill="#ffe800" style={{ mixBlendMode: "multiply" }} />
-      <g style={{ mixBlendMode: "multiply" }}>
-        <circle cx={235} cy={350} r={225} fill="url(#hero-dots)" />
-        <circle cx={235} cy={350} r={150} fill="#ff48b0" />
-      </g>
-    </svg>
+    <>
+      {words.map((word, i) => {
+        const isAccent = accentKey && word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") === accentKey;
+        return (
+          <span key={i}>
+            <span className="rise">
+              <span className={isAccent ? "text-lime" : undefined} style={{ ["--i" as string]: i, ["--d" as string]: "60ms" } as React.CSSProperties}>
+                {word}
+              </span>
+            </span>
+            {i < words.length - 1 ? " " : null}
+          </span>
+        );
+      })}
+    </>
   );
 }
 
-export function Hero({ content }: { content: HeroContent }) {
+export function Hero({ content, studies, facts }: { content: HeroContent; studies: CaseStudy[]; facts: About["facts"] }) {
+  const stats = [{ value: String(studies.length).padStart(2, "0"), label: "Selected projects" }, ...facts.slice(0, 3).map((f) => ({ value: f.value, label: f.label }))];
+
   return (
-    <section className="relative overflow-hidden border-b-2 border-ink" aria-labelledby="hero-title">
-      <Inks className="pointer-events-none absolute -right-[22vw] -top-[8vw] w-[78vw] max-w-none sm:-right-[12vw] sm:w-[62vw] lg:-right-[5vw] lg:-top-[11vw] lg:w-[46vw] 2xl:w-[44rem] 2xl:-right-[4rem] 2xl:-top-[10rem]" />
-      <div className="wrap relative pb-12 pt-[min(30vw,9rem)] sm:pt-16 md:pb-16 lg:pt-20 2xl:pt-24">
-        <p className="kicker">Design studio · Neukölln, Berlin</p>
-        <h1 id="hero-title" className="font-display mt-5 text-[17vw] sm:text-[clamp(2.1rem,10.8vw,11rem)] md:mt-8">
-          <RisoLine>{content.headline[0]}</RisoLine>
-          <RisoLine>{content.headline[1]}</RisoLine>
-        </h1>
-        <div className="mt-9 grid gap-8 md:mt-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
-          <p className="max-w-[40ch] text-[1.15rem] leading-[1.5] sm:text-[1.3rem]">{content.subheadline}</p>
-          <div className="flex flex-col items-start gap-5 lg:items-end">
-            <div className="grid w-full gap-3 min-[420px]:flex min-[420px]:w-auto min-[420px]:flex-wrap">
-              <Link href="/#work" className="btn">
-                See the work
+    <section className="relative flex min-h-[100svh] flex-col overflow-hidden pt-28 md:pt-36" aria-labelledby="hero-title">
+      {/* A grid that fades out towards the edges, and the lime glow it sits in */}
+      <div className="hairline-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_70%_at_70%_30%,black,transparent)]" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-[22vmax] -top-[34vmax] h-[95vmax] w-[95vmax] bg-[radial-gradient(closest-side,rgb(200_255_0/0.07),transparent)]" aria-hidden="true" />
+      <p className="label pointer-events-none absolute right-6 top-1/2 hidden -translate-y-1/2 text-lime/50 [writing-mode:vertical-rl] 2xl:block" aria-hidden="true">
+        Berlin · 52°N
+      </p>
+
+      <div className="wrap relative grid flex-1 grid-cols-[minmax(0,1fr)] items-center gap-14 pb-14 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)] lg:gap-16 xl:gap-24">
+        <div className="sd-hero-out">
+          <p className="eyebrow fade-in" style={{ ["--d" as string]: "50ms" } as React.CSSProperties}>
+            Creative studio · Est. 2025
+          </p>
+          <h1 id="hero-title" className="display mt-7 text-[clamp(2.6rem,11.5vw,5.5rem)] sm:text-[clamp(3.5rem,9vw,7rem)] lg:text-[clamp(4rem,7.4vw,8.75rem)] md:mt-9">
+            <Headline text={content.headline} accent={content.accent} />
+          </h1>
+          <div className="fade-in mt-10 flex flex-col gap-8 md:mt-12" style={{ ["--d" as string]: "750ms" } as React.CSSProperties}>
+            <p className="max-w-[34ch] text-[1.05rem] leading-relaxed text-mute md:text-[1.15rem]">{content.subheadline}</p>
+            <div className="grid gap-3 min-[460px]:flex min-[460px]:flex-wrap">
+              <Link href="/#work" className="btn btn-lime">
+                View work <Arrow dir="down" />
               </Link>
-              <Link href="/#contact" className="btn btn-outline bg-paper">
+              <Link href="/#contact" className="btn btn-line">
                 Start a project
               </Link>
             </div>
-            {content.availability && (
-              <p className="inline-flex -rotate-2 items-center gap-2 border-2 border-ink bg-yellow px-3 py-1.5 text-[0.78rem] font-bold uppercase tracking-[0.08em] [font-stretch:115%]">
-                <span className="h-2 w-2 rounded-full bg-ink" aria-hidden="true" />
-                {content.availability}
-              </p>
-            )}
           </div>
         </div>
+
+        <div className="fade-in relative mx-auto w-full max-w-[22rem] pt-10 sm:max-w-[24rem] lg:mx-0 lg:max-w-none lg:pt-0" style={{ ["--d" as string]: "450ms" } as React.CSSProperties}>
+          <Suspense>
+            <HeroDeck
+              items={studies.map((s) => ({
+              slug: s.slug,
+              client: s.client,
+              services: s.services,
+              accent: s.accent,
+                poster: <Poster id={`deck-${s.slug}`} kind={s.poster.kind} inks={s.poster.inks} words={s.poster.words} />,
+              }))}
+            />
+          </Suspense>
+          {content.availability && (
+            <Badge text={content.availability} className="absolute -left-6 top-4 z-[70] w-28 sm:-left-14 sm:w-32 lg:-left-16 lg:-top-6 xl:w-36" />
+          )}
+        </div>
+      </div>
+
+      <div className="wrap relative">
+        <dl className="grid grid-cols-2 border-t border-line md:grid-cols-4">
+          {stats.map((s, i) => (
+            <div key={s.label} className={`flex flex-col py-6 md:py-8 ${i % 2 === 1 ? "pl-5 md:pl-8" : ""} ${i >= 2 ? "border-t border-line md:border-t-0" : ""} ${i > 0 ? "md:border-l md:border-line md:pl-8" : ""}`}>
+              <dt className="label order-2 mt-2 block">{s.label}</dt>
+              <dd className="display -order-1 text-[clamp(1.6rem,3vw,2.5rem)] tracking-[-0.02em]">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

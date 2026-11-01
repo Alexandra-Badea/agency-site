@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { checkEnquiry, limits, type Enquiry, type EnquiryErrors } from "@/lib/contact";
 
+import { Arrow } from "./Icons";
+
 type Status =
   | { state: "idle" }
   | { state: "sending" }
@@ -13,14 +15,14 @@ type Status =
 const empty: Enquiry = { name: "", email: "", company: "", budget: "", message: "" };
 
 const fieldClass =
-  "block w-full min-w-0 border-2 border-ink bg-sheet px-4 py-3 text-[1.05rem] text-ink placeholder:text-ink-soft/70 transition-shadow focus:outline-none focus-visible:shadow-[5px_5px_0_var(--color-yellow)] aria-[invalid=true]:border-pink-deep";
+  "block w-full min-w-0 border-0 border-b border-bone/25 bg-transparent px-0 py-3 text-[1.1rem] text-bone placeholder:text-bone/40 transition-colors focus:border-lime focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-[#ff7a6b]";
 
-const labelClass = "mb-2 block text-[0.8rem] font-bold uppercase tracking-[0.08em] [font-stretch:115%]";
+const labelClass = "label block text-bone/70";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-2 inline-block bg-ink px-2 py-0.5 text-[0.9rem] font-semibold text-paper">
+    <p id={id} className="mt-2 text-[0.9rem] font-medium text-[#ff7a6b]">
       {message}
     </p>
   );
@@ -85,14 +87,16 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
 
   if (status.state === "sent") {
     return (
-      <div ref={done} tabIndex={-1} className="self-start border-2 border-ink bg-sheet p-6 outline-none sm:p-10" role="status">
-        <p className="kicker">Message sent</p>
-        <p className="font-display mt-4 text-[clamp(2.75rem,7vw,5rem)]">Thanks, {status.name}</p>
-        <p className="mt-5 max-w-[46ch] text-[1.1rem] leading-relaxed">
+      <div ref={done} tabIndex={-1} className="border border-lime/30 p-8 outline-none sm:p-12" role="status">
+        <p className="eyebrow">Message sent</p>
+        <p className="display mt-6 text-[clamp(2.5rem,6vw,4.5rem)]">
+          Thanks, <span className="text-lime">{status.name}.</span>
+        </p>
+        <p className="mt-6 max-w-[46ch] text-[1.05rem] leading-relaxed text-mute">
           Nova Studio is made up, but your message is real and it has reached Alexa, who designed and built this site.
           She&apos;ll write back to the address you gave.
         </p>
-        <button type="button" className="btn btn-outline mt-8" onClick={() => setStatus({ state: "idle" })}>
+        <button type="button" className="btn btn-line mt-10" onClick={() => setStatus({ state: "idle" })}>
           Send another
         </button>
       </div>
@@ -103,41 +107,41 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
     [hint, errors[key] ? `${key}-error` : ""].filter(Boolean).join(" ") || undefined;
 
   return (
-    <form ref={form} onSubmit={onSubmit} noValidate className="grid min-w-0 gap-6 self-start border-2 border-ink bg-paper p-5 sm:p-8">
-      <div className="grid gap-6 sm:grid-cols-2">
+    <form ref={form} onSubmit={onSubmit} noValidate className="grid min-w-0 gap-9">
+      <div className="grid gap-9 sm:grid-cols-2 sm:gap-8">
         <div className="min-w-0">
           <label htmlFor="name" className={labelClass}>
-            Your name
+            Full name
           </label>
-          <input id="name" name="name" autoComplete="name" value={values.name} onChange={set("name")} maxLength={limits.name} aria-invalid={!!errors.name} aria-describedby={describedBy("name")} className={fieldClass} />
+          <input id="name" name="name" autoComplete="name" placeholder="Your name" value={values.name} onChange={set("name")} maxLength={limits.name} aria-invalid={!!errors.name} aria-describedby={describedBy("name")} className={fieldClass} />
           <FieldError id="name-error" message={errors.name} />
         </div>
         <div className="min-w-0">
           <label htmlFor="email" className={labelClass}>
             Email
           </label>
-          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" value={values.email} onChange={set("email")} maxLength={limits.email} aria-invalid={!!errors.email} aria-describedby={describedBy("email")} className={fieldClass} />
+          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.com" value={values.email} onChange={set("email")} maxLength={limits.email} aria-invalid={!!errors.email} aria-describedby={describedBy("email")} className={fieldClass} />
           <FieldError id="email-error" message={errors.email} />
         </div>
       </div>
 
       <div className="min-w-0">
         <label htmlFor="company" className={labelClass}>
-          Company <span className="font-semibold normal-case tracking-normal text-ink-soft [font-stretch:100%]">(if there is one)</span>
+          Company / brand <span className="normal-case tracking-normal text-mute">(optional)</span>
         </label>
-        <input id="company" name="company" autoComplete="organization" value={values.company} onChange={set("company")} maxLength={limits.company} aria-invalid={!!errors.company} aria-describedby={describedBy("company")} className={fieldClass} />
+        <input id="company" name="company" autoComplete="organization" placeholder="Where do you work?" value={values.company} onChange={set("company")} maxLength={limits.company} aria-invalid={!!errors.company} aria-describedby={describedBy("company")} className={fieldClass} />
         <FieldError id="company-error" message={errors.company} />
       </div>
 
       <fieldset className="min-w-0">
         <legend className={labelClass}>
-          Rough budget <span className="font-semibold normal-case tracking-normal text-ink-soft [font-stretch:100%]">(optional)</span>
+          Budget range <span className="normal-case tracking-normal text-mute">(optional)</span>
         </legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {budgets.map((b) => (
             <label key={b} className="relative cursor-pointer">
               <input type="radio" name="budget" value={b} checked={values.budget === b} onChange={set("budget")} className="peer absolute inset-0 cursor-pointer opacity-0" />
-              <span className="block border-2 border-ink bg-sheet px-3.5 py-2 text-[0.95rem] font-semibold transition-colors peer-checked:bg-ink peer-checked:text-paper peer-hover:bg-yellow peer-checked:peer-hover:bg-ink peer-focus-visible:shadow-[0_0_0_3px_var(--color-paper),0_0_0_6px_var(--color-ink)]">
+              <span className="block rounded-full border border-bone/20 px-4 py-2 text-[0.9rem] text-bone/80 transition-colors peer-hover:border-lime peer-hover:text-bone peer-checked:border-lime peer-checked:bg-lime peer-checked:text-night peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-lime">
                 {b}
               </span>
             </label>
@@ -148,9 +152,9 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
 
       <div className="min-w-0">
         <label htmlFor="message" className={labelClass}>
-          About the project
+          Tell us about your project
         </label>
-        <textarea id="message" name="message" rows={6} value={values.message} onChange={set("message")} maxLength={limits.message} aria-invalid={!!errors.message} aria-describedby={describedBy("message", "message-hint")} placeholder="What you're making, who it's for, and when you'd like it out in the world." className={`${fieldClass} resize-y`} />
+        <textarea id="message" name="message" rows={5} value={values.message} onChange={set("message")} maxLength={limits.message} aria-invalid={!!errors.message} aria-describedby={describedBy("message", "message-hint")} placeholder="What are you trying to achieve? What's the timeline?" className={`${fieldClass} resize-y`} />
         <p id="message-hint" className="sr-only">
           At least {limits.messageMin} characters.
         </p>
@@ -164,11 +168,12 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <button type="submit" className="btn" disabled={status.state === "sending"}>
-          {status.state === "sending" ? "Sending…" : "Send it"}
+        <button type="submit" className="btn btn-lime" disabled={status.state === "sending"}>
+          {status.state === "sending" ? "Sending…" : "Send brief"}
+          <Arrow />
         </button>
-        <p aria-live="polite" className="min-w-0 flex-1 text-[0.95rem] font-semibold">
-          {status.state === "error" && <span className="inline-block bg-ink px-2 py-1 text-paper">{status.message}</span>}
+        <p aria-live="polite" className="min-w-0 flex-1 text-[0.95rem]">
+          {status.state === "error" && <span className="text-[#ff7a6b]">{status.message}</span>}
         </p>
       </div>
     </form>
