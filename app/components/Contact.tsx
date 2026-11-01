@@ -4,7 +4,7 @@ import { ContactForm } from "./ContactForm";
 
 export function Contact() {
   return (
-    <section id="contact" className="cv-auto relative overflow-hidden bg-coal py-24 md:py-36" aria-labelledby="contact-title">
+    <section id="contact" className="relative overflow-hidden bg-coal py-24 md:py-36" aria-labelledby="contact-title">
       <p className="ghost sd-drift-right bottom-10 text-[28vw]" data-text="Contact" aria-hidden="true" />
       <div className="wrap relative grid gap-16 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">

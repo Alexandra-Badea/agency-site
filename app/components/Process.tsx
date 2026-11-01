@@ -2,7 +2,7 @@ import type { Step } from "@/lib/content";
 
 export function Process({ steps }: { steps: Step[] }) {
   return (
-    <section id="process" className="cv-auto relative overflow-hidden py-24 md:py-36" aria-labelledby="process-title">
+    <section id="process" className="relative overflow-hidden py-24 md:py-36" aria-labelledby="process-title">
       <p className="ghost sd-drift-left top-24 text-[30vw]" data-text="Process" aria-hidden="true" />
       <div className="wrap relative">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">

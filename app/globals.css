@@ -178,12 +178,6 @@
   .ghost::before,
   .deco::before { content: attr(data-text); }
 
-  /* Below-the-fold sections skip layout and paint until they're near the screen */
-  .cv-auto {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 900px;
-  }
-
   .hairline-grid {
     background-image:
       linear-gradient(rgb(240 237 232 / 0.045) 1px, transparent 1px),
@@ -268,6 +262,18 @@
 
 /* Poster inks multiply where they overlap, like a real riso print */
 .poster [data-ink] { mix-blend-mode: multiply; }
+
+/* ── The band under the opening rolls by itself, slower than you can read it twice ── */
+.marquee-row { animation: marquee var(--dur, 60s) linear infinite; }
+.marquee-row[data-reverse] { animation-direction: reverse; }
+.marquee:hover .marquee-row,
+.marquee[data-paused="true"] .marquee-row { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-row { animation: none; }
+}
+@keyframes marquee {
+  to { transform: translateX(-33.3333%); }
+}
 
 /* ── The badge's ring of text turns with the scroll (see .sd-spin) ── */
 .badge-text { transform-origin: 50% 50%; }

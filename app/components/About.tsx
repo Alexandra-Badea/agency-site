@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AnchorLink } from "./AnchorLink";
 
 import type { About as AboutContent } from "@/lib/content";
 
@@ -63,9 +63,9 @@ export function About({ about }: { about: AboutContent }) {
               </p>
               <p className="display mt-6 text-[clamp(1.9rem,3.2vw,2.75rem)]">{about.availabilityHeading}</p>
               {about.availabilityText && <p className="mt-4 max-w-[34ch] text-night/75">{about.availabilityText}</p>}
-              <Link href="/#contact" className="btn btn-dark mt-8">
+              <AnchorLink href="/#contact" className="btn btn-dark mt-8">
                 Start a project <Arrow />
-              </Link>
+              </AnchorLink>
             </div>
           )}
           {about.facts.length > 0 && (

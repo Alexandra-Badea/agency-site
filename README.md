@@ -2,6 +2,8 @@
 
 The website of Nova, a design studio in Berlin that makes identities, campaigns and websites for independents: near-black, one acid lime accent, heavy type and a lot of movement. Built with Next.js, Tailwind CSS and Sanity.
 
+**Live:** [agency-site-nu-lyart.vercel.app](https://agency-site-nu-lyart.vercel.app/)
+
 ![The opening of the page](docs/hero.webp)
 
 > Nova Studio is a made-up studio, and so are its clients. The site is real: the contact form delivers messages, and the footer, every case study and the contact form all say the studio is made up. The site also asks search engines not to index it.

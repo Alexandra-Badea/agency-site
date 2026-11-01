@@ -58,7 +58,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${archivoBlack.variable} ${instrument.variable} ${archivo.variable}`}>
+    // data-scroll-behavior lets Next.js turn smooth scrolling off while it changes pages
+    <html lang="en" data-scroll-behavior="smooth" className={`${archivoBlack.variable} ${instrument.variable} ${archivo.variable}`}>
       <body>{children}</body>
     </html>
   );

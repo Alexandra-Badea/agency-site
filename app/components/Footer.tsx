@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { caseStudies, type CaseStudy } from "@/lib/content";
 
+import { AnchorLink } from "./AnchorLink";
 import { BerlinClock } from "./BerlinClock";
 import { Arrow } from "./Icons";
 import { Logo } from "./Logo";
@@ -28,7 +27,7 @@ const columnsFor = (work: Pick<CaseStudy, "slug" | "client">[]) => [
 export function Footer({ work = caseStudies }: { work?: Pick<CaseStudy, "slug" | "client">[] }) {
   const columns = columnsFor(work);
   return (
-    <footer className="cv-auto relative overflow-hidden border-t border-line pt-20 md:pt-28">
+    <footer className="relative overflow-hidden border-t border-line pt-20 md:pt-28">
       <div className="wrap relative grid gap-14 md:grid-cols-12">
         <div className="md:col-span-5">
           <Logo className="text-[2rem]" />
@@ -48,9 +47,9 @@ export function Footer({ work = caseStudies }: { work?: Pick<CaseStudy, "slug" |
               <ul className="mt-5 space-y-3">
                 {c.links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} prefetch={false} className="link-draw text-bone/85 hover:text-lime">
+                    <AnchorLink href={l.href} prefetch={false} className="link-draw text-bone/85 hover:text-lime">
                       {l.label}
-                    </Link>
+                    </AnchorLink>
                   </li>
                 ))}
               </ul>

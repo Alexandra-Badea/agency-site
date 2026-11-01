@@ -9,7 +9,7 @@ export function Services({ services }: { services: Service[] }) {
   const base = useId();
 
   return (
-    <section id="services" className="cv-auto relative overflow-hidden border-t border-line py-24 md:py-36" aria-labelledby="services-title">
+    <section id="services" className="relative overflow-hidden border-t border-line py-24 md:py-36" aria-labelledby="services-title">
       <p className="ghost sd-drift-right top-1/3 text-[26vw]" data-text="Services" aria-hidden="true" />
       <div className="wrap relative">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">

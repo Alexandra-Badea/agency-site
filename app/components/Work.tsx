@@ -41,7 +41,7 @@ export function Work({ studies }: { studies: CaseStudy[] }) {
           {studies.map((study, i) => {
             const slot = slots[i % slots.length];
             return (
-              <li key={study.slug} className={`cv-auto sd-up ${slot.col} ${slot.offset ?? ""}`}>
+              <li key={study.slug} className={`sd-up ${slot.col} ${slot.offset ?? ""}`}>
                 <Link href={`/work/${study.slug}`} prefetch={false} className="work-card group block" data-cursor-label="View">
                   <Suspense>
                     <Tilt className={`overflow-hidden ${slot.aspect}`}>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { AnchorLink } from "./AnchorLink";
 import { Arrow } from "./Icons";
 import { Logo } from "./Logo";
 import { navLinks } from "./nav";
@@ -72,16 +73,16 @@ export function Header() {
             <ul className="flex items-center gap-9">
               {navLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="link-draw text-[0.8rem] font-medium uppercase tracking-[0.14em] text-bone/80 hover:text-bone">
+                  <AnchorLink href={l.href} className="link-draw text-[0.8rem] font-medium uppercase tracking-[0.14em] text-bone/80 hover:text-bone">
                     {l.label}
-                  </Link>
+                  </AnchorLink>
                 </li>
               ))}
             </ul>
           </nav>
-          <Link href="/#contact" className="btn btn-lime hidden min-h-11 px-5 text-[0.75rem] sm:inline-flex">
+          <AnchorLink href="/#contact" className="btn btn-lime hidden min-h-11 px-5 text-[0.75rem] sm:inline-flex">
             Start a project
-          </Link>
+          </AnchorLink>
           <button
             ref={button}
             type="button"
@@ -109,7 +110,7 @@ export function Header() {
           <ul className="flex-1">
             {navLinks.map((l, i) => (
               <li key={l.href} className="border-b border-line">
-                <Link
+                <AnchorLink
                   ref={i === 0 ? firstLink : undefined}
                   href={l.href}
                   onClick={() => setOpen(false)}
@@ -119,14 +120,14 @@ export function Header() {
                   <span className="rise display text-[clamp(2.75rem,13vw,5.5rem)]">
                     <span style={{ ["--i" as string]: i } as React.CSSProperties}>{l.label}</span>
                   </span>
-                </Link>
+                </AnchorLink>
               </li>
             ))}
           </ul>
           <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
-            <Link href="/#contact" onClick={() => setOpen(false)} className="btn btn-lime">
+            <AnchorLink href="/#contact" onClick={() => setOpen(false)} className="btn btn-lime">
               Start a project <Arrow />
-            </Link>
+            </AnchorLink>
             <p className="label">Berlin · 52°N</p>
           </div>
         </nav>

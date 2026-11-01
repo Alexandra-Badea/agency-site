@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AnchorLink } from "./AnchorLink";
 import { Suspense } from "react";
 
 import type { About, CaseStudy, Hero as HeroContent } from "@/lib/content";
@@ -54,12 +54,12 @@ export function Hero({ content, studies, facts }: { content: HeroContent; studie
           <div className="fade-in mt-10 flex flex-col gap-8 md:mt-12" style={{ ["--d" as string]: "750ms" } as React.CSSProperties}>
             <p className="max-w-[34ch] text-[1.05rem] leading-relaxed text-mute md:text-[1.15rem]">{content.subheadline}</p>
             <div className="grid gap-3 min-[460px]:flex min-[460px]:flex-wrap">
-              <Link href="/#work" className="btn btn-lime">
+              <AnchorLink href="/#work" className="btn btn-lime">
                 View work <Arrow dir="down" />
-              </Link>
-              <Link href="/#contact" className="btn btn-line">
+              </AnchorLink>
+              <AnchorLink href="/#contact" className="btn btn-line">
                 Start a project
-              </Link>
+              </AnchorLink>
             </div>
           </div>
         </div>
