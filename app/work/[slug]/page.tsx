@@ -2,17 +2,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Cover } from "@/app/components/Cover";
+import { CtaBanner } from "@/app/components/CtaBanner";
+import { Cursor } from "@/app/components/Cursor";
 import { Footer } from "@/app/components/Footer";
 import { Header } from "@/app/components/Header";
+import { Arrow } from "@/app/components/Icons";
 import { Poster } from "@/app/components/Poster";
-import { RisoLine } from "@/app/components/RisoText";
 import { SkipLink } from "@/app/components/SkipLink";
-import type { CaseStudy } from "@/lib/content";
+import { Tilt } from "@/app/components/Tilt";
+import type { Ink } from "@/lib/content";
 import { getCaseStudies, getCaseStudy } from "@/lib/data";
 
 export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
+
+const inkNames: Record<Ink, string> = {
+  pink: "Pink",
+  yellow: "Yellow",
+  black: "Black",
+  blue: "Blue",
+  red: "Red",
+  orange: "Orange",
+  teal: "Teal",
+};
 
 export async function generateStaticParams() {
   return (await getCaseStudies()).map((s) => ({ slug: s.slug }));
@@ -29,26 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function Cover({ study, id, className = "" }: { study: CaseStudy; id: string; className?: string }) {
-  if (study.coverImageUrl) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={`${study.coverImageUrl}?w=1000&h=1250&fit=crop&auto=format`}
-        alt={study.coverImageAlt ?? ""}
-        width={1000}
-        height={1250}
-        className={`block aspect-[4/5] h-auto w-full object-cover ${className}`}
-      />
-    );
-  }
-  return <Poster id={id} kind={study.poster.kind} inks={study.poster.inks} words={study.poster.words} className={className} />;
-}
-
 export default async function CaseStudyPage({ params }: Props) {
   const found = await getCaseStudy((await params).slug);
   if (!found) notFound();
   const { study, next, index, total } = found;
+  const all = await getCaseStudies();
 
   const story = [
     { label: "The brief", text: study.challenge },
@@ -58,115 +57,157 @@ export default async function CaseStudyPage({ params }: Props) {
 
   const meta = [
     { label: "Client", value: study.sector ? `${study.client}, ${study.sector.charAt(0).toLowerCase()}${study.sector.slice(1)}` : study.client },
-    { label: "What we did", value: study.services.join(", ") },
+    { label: "Services", value: study.services.join(", ") },
     { label: "Year", value: study.year },
   ].filter((m) => m.value);
+
+  const series = [study.poster.inks, ...(study.poster.series ?? [])].slice(0, 3);
+  const words = study.client.split(/\s+/);
 
   return (
     <>
       <SkipLink />
+      <Cursor />
       <Header />
       <main id="main">
         <article>
-          <header className="border-b-2 border-ink">
-            <div className="wrap grid gap-10 pb-12 pt-8 md:pb-16 md:pt-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-              <div className="flex min-w-0 flex-col">
-                <Link href="/#work" className="inline-flex w-fit items-center gap-2 py-2 text-[0.8rem] font-bold uppercase tracking-[0.08em] [font-stretch:115%] decoration-pink decoration-[3px] underline-offset-[6px] hover:underline">
-                  <span aria-hidden="true">←</span> All work
-                </Link>
-                <div className="mt-10 md:mt-16 lg:mt-auto lg:pt-16">
-                  <p className="kicker">
-                    Case study {String(index + 1).padStart(2, "0")} of {String(total).padStart(2, "0")}
-                  </p>
-                  <h1 className="font-display mt-4 text-[16vw] sm:text-[clamp(3.25rem,13vw,10.5rem)] lg:text-[clamp(3.25rem,8.6vw,10.5rem)]">
-                    <RisoLine>{study.client}</RisoLine>
-                  </h1>
-                  <p className="mt-6 max-w-[22ch] text-[clamp(1.5rem,3.2vw,2.4rem)] font-semibold leading-[1.15]">{study.title}</p>
-                  <p className="mt-5 max-w-[48ch] text-[1.1rem] leading-relaxed text-ink-soft">{study.summary}</p>
-                </div>
-              </div>
-              <div className="w-full max-w-[34rem] self-end justify-self-center border-2 border-ink bg-sheet lg:justify-self-end">
-                <Cover study={study} id={`study-${study.slug}`} />
-              </div>
-            </div>
-            {meta.length > 0 && (
-              <dl className="wrap grid border-t-2 border-ink sm:grid-cols-3 sm:border-t-0">
-                {meta.map((m) => (
-                  <div key={m.label} className="border-b-2 border-ink py-5 last:border-b-0 sm:border-b-0 sm:border-t-2 sm:pr-6">
-                    <dt className="text-[0.75rem] font-bold uppercase tracking-[0.08em] text-ink-soft [font-stretch:115%]">{m.label}</dt>
-                    <dd className="mt-1.5 text-[1.05rem] font-semibold leading-snug">{m.value}</dd>
-                  </div>
+          <header className="relative overflow-hidden pt-32 md:pt-44" style={{ ["--accent" as string]: study.accent } as React.CSSProperties}>
+            <div
+              className="pointer-events-none absolute -right-[25vmax] -top-[38vmax] h-[90vmax] w-[90vmax]"
+              style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${study.accent} 26%, transparent), transparent)` }}
+              aria-hidden="true"
+            />
+            <div className="wrap relative">
+              <Link href="/#work" className="link-draw fade-in inline-flex items-center gap-2 text-[0.8rem] font-medium uppercase tracking-[0.14em] text-bone/80 hover:text-lime">
+                <Arrow dir="left" /> All work
+              </Link>
+              <p className="eyebrow fade-in mt-12 md:mt-16" style={{ ["--d" as string]: "80ms" } as React.CSSProperties}>
+                Case study {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+              </p>
+              <h1 className="display mt-6 text-[clamp(2.25rem,11vw,11.5rem)] leading-[0.88]">
+                {words.map((w, i) => (
+                  <span key={i}>
+                    <span className="rise">
+                      <span style={{ ["--i" as string]: i, ["--d" as string]: "120ms" } as React.CSSProperties}>{w}</span>
+                    </span>
+                    {i < words.length - 1 ? " " : null}
+                  </span>
                 ))}
-              </dl>
-            )}
+              </h1>
+              <div className="fade-in mt-10 grid gap-8 md:mt-14 lg:grid-cols-12" style={{ ["--d" as string]: "450ms" } as React.CSSProperties}>
+                <p className="text-[clamp(1.5rem,2.8vw,2.4rem)] font-medium leading-[1.2] tracking-[-0.015em] lg:col-span-7">{study.title}</p>
+                <p className="max-w-[46ch] text-[1.05rem] leading-relaxed text-mute lg:col-span-4 lg:col-start-9">{study.summary}</p>
+              </div>
+              {meta.length > 0 && (
+                <dl className="fade-in mt-14 grid border-t border-line sm:grid-cols-3" style={{ ["--d" as string]: "550ms" } as React.CSSProperties}>
+                  {meta.map((m, i) => (
+                    <div key={m.label} className={`py-6 ${i > 0 ? "border-t border-line sm:border-l sm:border-t-0 sm:pl-8" : ""}`}>
+                      <dt className="label">{m.label}</dt>
+                      <dd className="mt-2 text-[1.05rem] leading-snug">{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
           </header>
 
+          <div className="wrap mt-4">
+            <Tilt className="aspect-[4/5] overflow-hidden sm:aspect-[16/10] lg:aspect-[16/8]" max={3}>
+              <Cover study={study} layout="row" idPrefix="hero" className="sd-parallax h-full w-full" />
+            </Tilt>
+          </div>
+
           {story.length > 0 && (
-            <div className="wrap grid gap-12 py-16 md:gap-16 md:py-24">
+            <div className="wrap py-24 md:py-36">
               {story.map((s, i) => (
-                <section key={s.label} className="grid gap-5 border-t-2 border-ink pt-6 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-10" aria-labelledby={`story-${i}`}>
-                  <h2 id={`story-${i}`} className="font-display text-[clamp(2.4rem,4.5vw,4rem)]">
-                    {s.label}
-                  </h2>
-                  <p className="max-w-[54ch] text-[clamp(1.15rem,1.7vw,1.4rem)] leading-[1.55]">{s.text}</p>
+                <section key={s.label} className={`grid gap-6 border-t border-line pt-8 lg:grid-cols-12 ${i > 0 ? "mt-16 md:mt-24" : ""}`} aria-labelledby={`story-${i}`}>
+                  <div className="lg:col-span-4">
+                    <div className="lg:sticky lg:top-28">
+                      <p className="label text-lime">{String(i + 1).padStart(2, "0")}</p>
+                      <h2 id={`story-${i}`} className="display mt-3 text-[clamp(2rem,3.6vw,3.25rem)] tracking-[-0.025em]">
+                        {s.label}
+                      </h2>
+                    </div>
+                  </div>
+                  <p className="sd-up text-[clamp(1.2rem,2vw,1.7rem)] leading-[1.5] text-bone/90 lg:col-span-7 lg:col-start-6">{s.text}</p>
                 </section>
               ))}
             </div>
           )}
 
           {study.results.length > 0 && (
-            <section className="grain border-y-2 border-ink bg-yellow" aria-labelledby="results-title">
-              <div className="wrap py-14 md:py-20">
-                <h2 id="results-title" className="kicker">
-                  What it added up to
+            <section className="border-y border-line bg-coal" aria-labelledby="results-title">
+              <div className="wrap py-20 md:py-28">
+                <h2 id="results-title" className="eyebrow">
+                  The results
                 </h2>
-                <ul className={`mt-8 grid gap-10 ${study.results.length > 1 ? "sm:grid-cols-2" : ""} ${study.results.length > 2 ? "lg:grid-cols-3" : ""}`}>
+                <ul className={`mt-12 grid gap-12 ${study.results.length > 1 ? "md:grid-cols-2" : ""} ${study.results.length > 2 ? "lg:grid-cols-3" : ""}`}>
                   {study.results.map((r) => (
-                    <li key={r.label} className="border-t-2 border-ink pt-4">
-                      <p className="font-display text-[clamp(4.5rem,13vw,10rem)] leading-[0.85]">{r.value}</p>
-                      <p className="mt-3 max-w-[26ch] text-[1.2rem] font-semibold leading-snug">{r.label}</p>
+                    <li key={r.label} className="sd-up">
+                      <p className="display text-[clamp(4.5rem,12vw,10rem)] leading-[0.85] tracking-[-0.04em] text-lime">{r.value}</p>
+                      <p className="mt-5 max-w-[26ch] text-[1.15rem] text-bone/85">{r.label}</p>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-10 max-w-[64ch] text-[0.95rem] leading-relaxed">
-                  {study.client} is a made-up client, like Nova Studio itself. The brief, the work and the numbers are part of a portfolio piece.
-                </p>
               </div>
+            </section>
+          )}
+
+          {!study.coverImageUrl && (
+            <section className="wrap py-24 md:py-32" aria-labelledby="series-title">
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <h2 id="series-title" className="display text-[clamp(2rem,4vw,3.5rem)] tracking-[-0.025em]">
+                  The poster series
+                </h2>
+                <p className="max-w-[40ch] text-mute">Printed on the studio&apos;s risograph in two inks, the way every Nova project starts.</p>
+              </div>
+              <ul className="mt-12 grid gap-6 sm:grid-cols-3">
+                {series.map((inks, i) => (
+                  <li key={i} className="sd-up">
+                    <div
+                      className="grid aspect-[4/5] place-items-center bg-card p-[12%]"
+                      style={{ backgroundImage: `radial-gradient(80% 70% at 50% 30%, color-mix(in oklab, ${study.accent} 22%, transparent), transparent 70%)` }}
+                    >
+                      <div className="w-full bg-[#f8f7f3] shadow-[0_30px_60px_-25px_rgb(0_0_0/0.8)]">
+                        <Poster id={`series-${study.slug}-${i}`} kind={study.poster.kind} inks={inks} words={study.poster.words} />
+                      </div>
+                    </div>
+                    <p className="label mt-4">
+                      {String(i + 1).padStart(2, "0")} · {inkNames[inks[0]]} &amp; {inkNames[inks[1]]}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-16 max-w-[70ch] border-l-2 border-lime pl-6 text-[0.95rem] leading-relaxed text-mute">
+                {study.client} is a made-up client, like Nova Studio itself. The brief, the work and the numbers are part of a portfolio piece.
+              </p>
             </section>
           )}
         </article>
 
         {next.slug !== study.slug && (
-          <nav aria-label="Next case study" className="border-b-2 border-ink">
-            <Link href={`/work/${next.slug}`} className="poster-card group block">
-              <div className="wrap grid items-center gap-8 py-12 sm:grid-cols-[minmax(0,1fr)_10rem] md:py-16 md:grid-cols-[minmax(0,1fr)_14rem]">
-                <div className="min-w-0">
-                  <p className="kicker">Next project</p>
-                  <p className="font-display mt-4 text-[clamp(3rem,9vw,8rem)] decoration-pink decoration-[0.06em] underline-offset-[0.08em] group-hover:underline">
-                    {next.client} <span aria-hidden="true">→</span>
+          <nav aria-label="Next case study" className="border-t border-line">
+            <Link href={`/work/${next.slug}`} prefetch={false} className="work-card group block" data-cursor-label="Next">
+              <div className="wrap grid items-center gap-10 py-20 md:py-28 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <p className="eyebrow">Next project</p>
+                  <p className="display mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[clamp(2.1rem,10vw,8rem)] transition-colors duration-300 group-hover:text-lime">
+                    {next.client}
+                    <Arrow className="h-[0.5em] w-[0.5em] shrink-0 transition-transform duration-500 ease-out-expo group-hover:translate-x-3" />
                   </p>
-                  <p className="mt-4 text-[1.2rem] font-semibold">{next.title}</p>
+                  <p className="mt-5 text-[1.15rem] text-mute">{next.title}</p>
                 </div>
-                <div className="w-40 border-2 border-ink bg-sheet sm:w-full">
-                  <Cover study={next} id={`next-${next.slug}`} />
+                <div className="aspect-[4/3] overflow-hidden lg:col-span-5">
+                  <Cover study={next} layout="pair" idPrefix="next" className="h-full w-full transition-transform duration-1000 ease-out-expo group-hover:scale-105" />
                 </div>
               </div>
             </Link>
           </nav>
         )}
 
-        <section className="grain border-b-2 border-ink bg-pink" aria-labelledby="cta-title">
-          <div className="wrap flex flex-wrap items-end justify-between gap-8 py-14 md:py-20">
-            <h2 id="cta-title" className="font-display max-w-[14ch] text-[clamp(2.75rem,7vw,6rem)]">
-              Got something loud to make?
-            </h2>
-            <Link href="/#contact" className="btn">
-              Start a project
-            </Link>
-          </div>
-        </section>
+        <CtaBanner />
       </main>
-      <Footer />
+      <Footer work={all} />
     </>
   );
 }
