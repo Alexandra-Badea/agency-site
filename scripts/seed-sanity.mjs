@@ -18,7 +18,7 @@ const slugify = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]
 const key = (i) => `k${i}`;
 
 const docs = [
-  { _id: "hero", _type: "hero", lineOne: hero.headline[0], lineTwo: hero.headline[1], subheadline: hero.subheadline, availability: hero.availability },
+  { _id: "hero", _type: "hero", headline: hero.headline, accentWord: hero.accent, subheadline: hero.subheadline, availability: hero.availability },
   {
     _id: "about",
     _type: "about",
@@ -26,6 +26,8 @@ const docs = [
     paragraphs: about.paragraphs,
     team: about.team.map((p, i) => ({ _key: key(i), _type: "person", ...p })),
     facts: about.facts.map((f, i) => ({ _key: key(i), _type: "fact", ...f })),
+    availabilityHeading: about.availabilityHeading,
+    availabilitySubtext: about.availabilityText,
   },
   ...services.map((s, i) => ({ _id: `service-${slugify(s.title)}`, _type: "service", ...s, order: i + 1 })),
   ...steps.map((s, i) => ({ _id: `step-${i + 1}`, _type: "step", ...s, order: i + 1 })),
@@ -44,6 +46,7 @@ const docs = [
     approach: c.approach,
     outcome: c.outcome,
     results: c.results.map((r, j) => ({ _key: key(j), _type: "result", ...r })),
+    accentColor: c.accent,
     posterKind: c.poster.kind,
     inkOne: c.poster.inks[0],
     inkTwo: c.poster.inks[1],

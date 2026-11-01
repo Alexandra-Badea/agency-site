@@ -4,6 +4,10 @@ const inks = [
   { title: 'Fluorescent pink', value: 'pink' },
   { title: 'Yellow', value: 'yellow' },
   { title: 'Black', value: 'black' },
+  { title: 'Blue', value: 'blue' },
+  { title: 'Red', value: 'red' },
+  { title: 'Orange', value: 'orange' },
+  { title: 'Teal', value: 'teal' },
 ]
 
 export default defineType({
@@ -66,6 +70,14 @@ export default defineType({
         }),
       ],
       validation: (Rule) => Rule.max(3),
+    }),
+    defineField({
+      name: 'accentColor',
+      title: 'Brand colour',
+      description: 'A hex colour for the glow behind the work, for example #ffc21a',
+      type: 'string',
+      group: 'poster',
+      validation: (Rule) => Rule.regex(/^#[0-9a-fA-F]{6}$/, { name: 'hex colour' }),
     }),
     defineField({
       name: 'posterKind',

@@ -47,6 +47,13 @@ export default defineType({
       ],
       validation: (Rule) => Rule.max(4),
     }),
+    defineField({
+      name: 'availabilityHeading',
+      title: 'Availability card heading',
+      description: 'For example "Open for 2027 projects"',
+      type: 'string',
+    }),
+    defineField({ name: 'availabilitySubtext', title: 'Availability card text', type: 'string' }),
   ],
   preview: { prepare: () => ({ title: 'Studio' }) },
 })

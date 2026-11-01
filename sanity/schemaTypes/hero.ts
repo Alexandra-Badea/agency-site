@@ -6,16 +6,17 @@ export default defineType({
   type: 'document',
   fields: [
     defineField({
-      name: 'lineOne',
-      title: 'Headline, first line',
+      name: 'headline',
+      title: 'Headline',
+      description: 'For example "We build brands that move culture."',
       type: 'string',
-      validation: (Rule) => Rule.required().max(24),
+      validation: (Rule) => Rule.required().max(60),
     }),
     defineField({
-      name: 'lineTwo',
-      title: 'Headline, second line',
+      name: 'accentWord',
+      title: 'Word printed in lime',
+      description: 'One word from the headline, for example "brands". Leave empty for none.',
       type: 'string',
-      validation: (Rule) => Rule.required().max(24),
     }),
     defineField({
       name: 'subheadline',
@@ -26,8 +27,8 @@ export default defineType({
     }),
     defineField({
       name: 'availability',
-      title: 'Availability sticker',
-      description: 'For example "Booking projects from January 2027". Leave empty to hide it.',
+      title: 'Availability badge',
+      description: 'The text on the turning badge, for example "Open for 2027 projects"',
       type: 'string',
     }),
   ],

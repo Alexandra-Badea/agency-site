@@ -4,7 +4,8 @@
  * Nova Studio and every client below are made up.
  */
 
-export type Ink = "pink" | "yellow" | "black";
+/** Risograph inks the client posters are printed in */
+export type Ink = "pink" | "yellow" | "black" | "blue" | "red" | "orange" | "teal";
 export type PosterKind = "glow" | "moon" | "rays" | "stripes" | "wheels";
 
 export type CaseStudy = {
@@ -20,7 +21,10 @@ export type CaseStudy = {
   approach: string;
   outcome: string;
   results: { value: string; label: string }[];
-  poster: { kind: PosterKind; inks: [Ink, Ink]; words: string[] };
+  /** The client's brand colour, used for the glow behind its work */
+  accent: string;
+  /** The main poster, plus other colourways of it shown alongside */
+  poster: { kind: PosterKind; inks: [Ink, Ink]; words: string[]; series?: [Ink, Ink][] };
   /** A real image instead of the drawn poster, when one is uploaded in Sanity */
   coverImageUrl?: string | null;
   coverImageAlt?: string | null;
@@ -29,14 +33,22 @@ export type CaseStudy = {
 export type Service = { title: string; description: string; tags: string[] };
 export type Step = { title: string; duration: string; description: string };
 export type Person = { name: string; role: string };
-export type About = { heading: string; paragraphs: string[]; team: Person[]; facts: { label: string; value: string }[] };
-export type Hero = { headline: [string, string]; subheadline: string; availability: string };
+export type About = {
+  heading: string;
+  paragraphs: string[];
+  team: Person[];
+  facts: { label: string; value: string }[];
+  availabilityHeading: string;
+  availabilityText: string;
+};
+/** `accent` is the word in the headline printed in lime */
+export type Hero = { headline: string; accent: string; subheadline: string; availability: string };
 
 export const hero: Hero = {
-  headline: ["Small companies.", "Loud brands."],
-  subheadline:
-    "Nova is a design studio in Berlin. We make identities, campaigns and websites for independents who would rather be remembered than blend in.",
-  availability: "Booking from January 2027",
+  headline: "We build brands that move culture.",
+  accent: "brands",
+  subheadline: "Strategy, identity and digital craft for independents who would rather be remembered than blend in.",
+  availability: "Open for 2027 projects",
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -58,7 +70,8 @@ export const caseStudies: CaseStudy[] = [
       { value: "11", label: "shops relit in a single weekend" },
       { value: "3", label: "more kiosks asked to join" },
     ],
-    poster: { kind: "glow", inks: ["yellow", "black"], words: ["Nacht", "licht"] },
+    accent: "#ffc21a",
+    poster: { kind: "glow", inks: ["yellow", "black"], words: ["Nacht", "licht"], series: [["orange", "black"], ["yellow", "blue"]] },
   },
   {
     slug: "nordnacht",
@@ -77,7 +90,8 @@ export const caseStudies: CaseStudy[] = [
       { value: "3", label: "steps to book, down from nine" },
       { value: "6 weeks", label: "to sell out the first summer" },
     ],
-    poster: { kind: "moon", inks: ["pink", "black"], words: ["Nord", "nacht"] },
+    accent: "#5a6bff",
+    poster: { kind: "moon", inks: ["pink", "blue"], words: ["Nord", "nacht"], series: [["yellow", "blue"], ["pink", "black"]] },
   },
   {
     slug: "kiezkino",
@@ -96,7 +110,8 @@ export const caseStudies: CaseStudy[] = [
       { value: "212", label: "seats, booked in two taps" },
       { value: "52", label: "posters a year, printed in-house" },
     ],
-    poster: { kind: "rays", inks: ["yellow", "pink"], words: ["Kiez", "kino"] },
+    accent: "#ff4b3e",
+    poster: { kind: "rays", inks: ["yellow", "pink"], words: ["Kiez", "kino"], series: [["yellow", "red"], ["orange", "blue"]] },
   },
   {
     slug: "kanal-records",
@@ -115,7 +130,8 @@ export const caseStudies: CaseStudy[] = [
       { value: "40", label: "covers a year from one system" },
       { value: "128", label: "stripes for 128 beats per minute" },
     ],
-    poster: { kind: "stripes", inks: ["yellow", "black"], words: ["Kanal"] },
+    accent: "#00c2a8",
+    poster: { kind: "stripes", inks: ["yellow", "black"], words: ["Kanal"], series: [["pink", "blue"], ["teal", "black"]] },
   },
   {
     slug: "velo-kollektiv",
@@ -134,66 +150,85 @@ export const caseStudies: CaseStudy[] = [
       { value: "20", label: "repairs with a price up front" },
       { value: "0", label: "people queuing on Saturdays" },
     ],
-    poster: { kind: "wheels", inks: ["pink", "black"], words: ["Velo"] },
+    accent: "#ff6c2f",
+    poster: { kind: "wheels", inks: ["orange", "black"], words: ["Velo"], series: [["pink", "blue"], ["yellow", "black"]] },
   },
 ];
 
 export const services: Service[] = [
   {
-    title: "Brand strategy",
+    title: "Brand Strategy",
     description: "What you stand for, who it's for and how you sound, written down so everyone on your team can use it.",
-    tags: ["Positioning", "Naming", "Tone of voice"],
+    tags: ["Positioning", "Naming", "Tone of voice", "Audience"],
   },
   {
-    title: "Visual identity",
+    title: "Visual Identity",
     description: "Logo, type, colour and the rules that hold them together, built to work on a sticker as well as a billboard.",
-    tags: ["Logo", "Type", "Colour", "Guidelines"],
+    tags: ["Logo", "Typography", "Colour", "Guidelines"],
   },
   {
-    title: "Websites",
-    description: "Fast sites that do one job well, whether that's booking, selling or getting people through the door.",
-    tags: ["Design", "Build", "Booking", "Shops"],
+    title: "Digital Craft",
+    description: "Fast websites that do one job well, whether that's booking, selling or getting people through the door.",
+    tags: ["Websites", "Booking", "Shops", "Motion"],
   },
   {
-    title: "Campaigns and print",
-    description: "Posters, launches and social, made to be noticed on a crowded street and still make sense in a feed.",
-    tags: ["Posters", "Launches", "Social"],
+    title: "Campaigns & Editorial",
+    description: "Launches, posters and social, made to be noticed on a crowded street and still make sense in a feed.",
+    tags: ["Launches", "Posters", "Social", "Print"],
   },
   {
-    title: "Spaces and signage",
+    title: "Environments",
     description: "Shop fronts, light boxes and wayfinding, so the brand still works when someone is standing in front of it.",
     tags: ["Shop fronts", "Signage", "Wayfinding"],
   },
 ];
 
 export const about: About = {
-  heading: "Fourteen people in an old print shop in Neukölln.",
+  heading: "A studio obsessed with remarkable work.",
   paragraphs: [
-    "We started Nova in 2025 in a room that still smelled of ink, and we kept the risograph. Most of our clients find us through a poster.",
+    "Nova is fourteen people in a former print shop in Neukölln. We started in 2025, kept the risograph, and still begin every project with a poster.",
     "We work with independents: shops, venues, labels and young companies that can't outspend anyone, so they have to be remembered. Small teams, one project lead from start to finish, and no account managers in between.",
   ],
   team: [
-    { name: "Mira Voss", role: "Founder and creative director" },
-    { name: "Jonas Ekberg", role: "Strategy" },
-    { name: "Priya Nair", role: "Design lead" },
-    { name: "Félix Moreau", role: "Digital lead" },
+    { name: "Mira Voss", role: "Founder & Creative Director" },
+    { name: "Jonas Ekberg", role: "Head of Strategy" },
+    { name: "Priya Nair", role: "Lead Designer" },
+    { name: "Félix Moreau", role: "Digital Director" },
   ],
   facts: [
-    { label: "Studio", value: "14 people" },
-    { label: "A typical project", value: "About 4 months" },
-    { label: "Based in", value: "Berlin" },
-    { label: "Working with", value: "Clients across Europe" },
+    { label: "Studio size", value: "14 People" },
+    { label: "Avg. project", value: "4 Months" },
+    { label: "Based in", value: "Berlin, DE" },
+    { label: "Working", value: "Across Europe" },
   ],
+  availabilityHeading: "Open for 2027 projects",
+  availabilityText: "We take on six to eight projects a year. Reach out early.",
 };
 
 export const process: Step[] = [
-  { title: "Listen", duration: "1 to 2 weeks", description: "We talk to you, your customers and the people on your shop floor before we draw anything." },
-  { title: "Decide", duration: "2 weeks", description: "One page that says what the brand is for. Every later decision gets checked against it." },
-  { title: "Make", duration: "4 to 8 weeks", description: "We show work early and often, in the real places it will live: on the street, on a phone, on the door." },
-  { title: "Hand over", duration: "1 to 2 weeks", description: "Files, guidelines and a session with your team, so you can carry it on without us." },
+  {
+    title: "Discovery",
+    duration: "1–2 weeks",
+    description: "We immerse ourselves in your world: category, competition, culture and customer. No guesswork.",
+  },
+  {
+    title: "Strategy",
+    duration: "2 weeks",
+    description: "Positioning, narrative and creative direction. The north star every later decision traces back to.",
+  },
+  {
+    title: "Design",
+    duration: "4–8 weeks",
+    description: "Concept, craft and iteration. We move fast, show the work early and refine it with purpose.",
+  },
+  {
+    title: "Delivery",
+    duration: "1–2 weeks",
+    description: "Assets, guidelines and a hand-over that lets your team carry the work forward without us.",
+  },
 ];
 
-export const budgets = ["Under €10k", "€10k to €25k", "€25k to €50k", "Over €50k", "Not sure yet"];
+export const budgets = ["< €10k", "€10–25k", "€25–50k", "€50k+", "Not sure yet"];
 
 const spelled = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 /** Small counts read better as words in headings: "Five clients", not "5 clients" */
