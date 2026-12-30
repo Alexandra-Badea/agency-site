@@ -21,7 +21,7 @@ const instrument = localFont({
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
 
-// Only the client posters use this one: their names are fitted by changing the font's width
+// Only the posters use this one: their names are fitted by changing the font's width
 const archivo = localFont({
   src: "./fonts/archivo.woff2",
   variable: "--font-archivo",
@@ -40,15 +40,15 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
     : "http://localhost:3000";
 
 const description =
-  "A design studio in Berlin making identities, campaigns and websites for independents. Nova Studio is made up; the site is a portfolio piece by Pages by Alexa.";
+  "Two of us in Hackney, making posters, identities and websites for people with something to say. No account managers. Posters from £600.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Nova Studio · We build brands that move culture", template: "%s · Nova Studio" },
+  title: { default: "Nova · Posters, identities and websites", template: "%s · Nova" },
   description,
-  openGraph: { type: "website", siteName: "Nova Studio", title: "Nova Studio · We build brands that move culture", description },
+  openGraph: { type: "website", siteName: "Nova", title: "Nova · Posters, identities and websites", description },
   twitter: { card: "summary_large_image" },
-  // A made-up studio shouldn't turn up in search results
+  // A portfolio piece by Pages by Alexa, labelled as one there; it stays out of search results
   robots: { index: false, follow: false },
 };
 

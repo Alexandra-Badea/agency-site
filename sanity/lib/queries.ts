@@ -1,34 +1,37 @@
 import { defineQuery } from 'next-sanity'
 
-// The opening and studio sections are single documents with fixed ids
-export const HERO_QUERY = defineQuery(`*[_id == "hero"][0]{ headline, accentWord, subheadline, availability }`)
+// The opening and studio sections are single documents with fixed ids. Each query asks for the
+// fields this version of the site needs, so documents from before the two-person rework (which
+// don't have them) are skipped and the built-in content shows until `pnpm seed --replace` is run.
+export const HERO_QUERY = defineQuery(`*[_id == "hero" && defined(intro)][0]{ headline, intro }`)
 
-export const ABOUT_QUERY = defineQuery(
-  `*[_id == "about"][0]{ heading, paragraphs, team[]{ name, role }, facts[]{ label, value }, availabilityHeading, availabilitySubtext }`
+export const STUDIO_QUERY = defineQuery(
+  `*[_id == "about" && defined(people)][0]{
+    heading,
+    paragraphs,
+    people[]{ name, role, line, "photoUrl": photo.asset->url, "photoAlt": photo.alt },
+    address,
+    phone,
+    hours
+  }`
 )
 
 // Lists only count documents that have everything the page needs
-export const SERVICES_QUERY = defineQuery(
-  `*[_type == "service" && defined(title) && defined(description) && defined(order)] | order(order asc){ title, description, tags }`
-)
-
-export const PROCESS_QUERY = defineQuery(
-  `*[_type == "step" && defined(title) && defined(description) && defined(order)] | order(order asc){ title, duration, description }`
+export const PRICES_QUERY = defineQuery(
+  `*[_type == "service" && defined(title) && defined(from) && defined(description) && defined(order)] | order(order asc){ title, from, description }`
 )
 
 export const CASE_STUDIES_QUERY = defineQuery(
-  `*[_type == "caseStudy" && defined(slug.current) && defined(client) && defined(title) && defined(summary)] | order(order asc){
+  `*[_type == "caseStudy" && defined(slug.current) && defined(client) && defined(title) && defined(problem) && defined(made)] | order(order asc){
     "slug": slug.current,
     client,
     sector,
     title,
     year,
     services,
-    summary,
-    challenge,
-    approach,
-    outcome,
-    results[]{ value, label },
+    problem,
+    made,
+    result,
     accentColor,
     posterKind,
     inkOne,

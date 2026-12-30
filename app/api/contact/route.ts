@@ -34,8 +34,8 @@ function emailHtml(e: Enquiry) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eeeeea;padding:32px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f8f7f3;border:2px solid #231f20">
 <tr><td style="background:#ff48b0;padding:20px 28px;border-bottom:2px solid #231f20">
-<div style="font-size:12px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase">Nova Studio · contact form</div>
-<div style="font-size:28px;font-weight:900;line-height:1.1;margin-top:6px;text-transform:uppercase">New project from ${escape(e.name)}</div>
+<div style="font-size:12px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase">Nova · contact form</div>
+<div style="font-size:28px;font-weight:900;line-height:1.1;margin-top:6px;text-transform:uppercase">New enquiry from ${escape(e.name)}</div>
 </td></tr>
 <tr><td style="padding:12px 28px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${row("Name", e.name)}${row("Email", e.email)}${row("Company", e.company)}${row("Budget", e.budget)}
@@ -49,7 +49,7 @@ ${row("Name", e.name)}${row("Email", e.email)}${row("Company", e.company)}${row(
 }
 
 function emailText(e: Enquiry) {
-  const lines = ["New project enquiry from the Nova Studio site", "", `Name: ${e.name}`, `Email: ${e.email}`];
+  const lines = ["New enquiry from the Nova site", "", `Name: ${e.name}`, `Email: ${e.email}`];
   if (e.company) lines.push(`Company: ${e.company}`);
   if (e.budget) lines.push(`Budget: ${e.budget}`);
   lines.push("", e.message);
@@ -91,10 +91,10 @@ export async function POST(request: Request) {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.CONTACT_FROM || "Nova Studio <onboarding@resend.dev>",
+      from: process.env.CONTACT_FROM || "Nova <onboarding@resend.dev>",
       to: to.split(",").map((t) => t.trim()),
       reply_to: enquiry.email,
-      subject: `New project from ${enquiry.name}${enquiry.company ? `, ${enquiry.company}` : ""}`,
+      subject: `New enquiry from ${enquiry.name}${enquiry.company ? `, ${enquiry.company}` : ""}`,
       html: emailHtml(enquiry),
       text: emailText(enquiry),
     }),

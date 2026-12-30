@@ -16,7 +16,7 @@ const isSingleton = (type: string) => (singletons as readonly string[]).includes
 
 export default defineConfig({
   basePath: '/studio',
-  title: 'Nova Studio',
+  title: 'Nova',
   // The studio page shows a setup note instead when these are missing
   projectId: projectId || 'not-configured',
   dataset: dataset || 'production',
