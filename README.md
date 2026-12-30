@@ -74,7 +74,7 @@ All are optional. See `.env.example`.
 
 ## Checked
 
-In headless Chromium against a production build (31 Dec 2026):
+In headless Chromium against a production build (30 Dec 2026):
 
 - The poster wall draws from its first frame, plays through all six shots as you scroll, and the counter follows them. A computer downloads the 144 landscape frames, a phone held upright 73 portrait ones and no landscape ones. Clicking the last poster opens the Kiln Street Cinema case study. The frames are served with a 30-day cache.
 - Widths 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920 and 2560, and a phone on its side, on the home page, a case study and the not-found page: no sideways scrolling, the newest poster's link always on the screen, and the words beside the wall never reaching the posters.
