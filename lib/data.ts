@@ -1,15 +1,15 @@
 import { client } from "@/sanity/lib/client";
-import { ABOUT_QUERY, CASE_STUDIES_QUERY, HERO_QUERY, PROCESS_QUERY, SERVICES_QUERY } from "@/sanity/lib/queries";
+import { CASE_STUDIES_QUERY, HERO_QUERY, PRICES_QUERY, STUDIO_QUERY } from "@/sanity/lib/queries";
 
 import * as builtIn from "./content";
-import type { About, CaseStudy, Hero, Ink, PosterKind, Service, Step } from "./content";
+import type { CaseStudy, Hero, Ink, Person, PosterKind, Price, Studio } from "./content";
 
 /** How often a page asks Sanity for changes, in seconds */
 const REVALIDATE = 60;
 
 const posterKinds: PosterKind[] = ["glow", "moon", "rays", "stripes", "wheels"];
 const inks: Ink[] = ["pink", "yellow", "black", "blue", "red", "orange", "teal"];
-const accents = ["#ffc21a", "#5a6bff", "#ff4b3e", "#00c2a8", "#ff6c2f"];
+const accents = ["#ff4b3e", "#ff6c2f", "#00c2a8"];
 
 /** Fetches from Sanity when it's connected. Anything missing, empty or failing falls back to the built-in copy. */
 async function fromSanity<T>(query: string): Promise<T | null> {
@@ -25,55 +25,59 @@ async function fromSanity<T>(query: string): Promise<T | null> {
 const filled = (s: unknown): s is string => typeof s === "string" && s.trim().length > 0;
 const strings = (a: unknown): string[] => (Array.isArray(a) ? a.filter(filled) : []);
 
-type SanityHero = { headline?: string; accentWord?: string; subheadline?: string; availability?: string } | null;
-
 export async function getHero(): Promise<Hero> {
-  const doc = await fromSanity<SanityHero>(HERO_QUERY);
-  if (!doc || !filled(doc.headline) || !filled(doc.subheadline)) return builtIn.hero;
-  return { headline: doc.headline, accent: doc.accentWord ?? "", subheadline: doc.subheadline, availability: doc.availability ?? "" };
+  const doc = await fromSanity<{ headline?: string; intro?: string } | null>(HERO_QUERY);
+  if (!doc || !filled(doc.headline) || !filled(doc.intro)) return builtIn.hero;
+  return { headline: doc.headline, intro: doc.intro };
 }
 
-type SanityAbout = {
+type SanityStudio = {
   heading?: string;
   paragraphs?: string[];
-  team?: { name?: string; role?: string }[];
-  facts?: { label?: string; value?: string }[];
-  availabilityHeading?: string;
-  availabilitySubtext?: string;
+  people?: { name?: string; role?: string; line?: string; photoUrl?: string; photoAlt?: string }[];
+  address?: string[];
+  phone?: string;
+  hours?: string;
 } | null;
 
-export async function getAbout(): Promise<About> {
-  const doc = await fromSanity<SanityAbout>(ABOUT_QUERY);
+export async function getStudio(): Promise<Studio> {
+  const doc = await fromSanity<SanityStudio>(STUDIO_QUERY);
   const paragraphs = strings(doc?.paragraphs);
-  if (!doc || !filled(doc.heading) || paragraphs.length === 0) return builtIn.about;
+  if (!doc || !filled(doc.heading) || paragraphs.length === 0) return builtIn.studio;
+  // A person without a photo in Sanity keeps the built-in one, if there's a built-in person of that name
+  const people: Person[] = (doc.people ?? [])
+    .filter((p) => filled(p.name))
+    .map((p) => {
+      const known = builtIn.studio.people.find((b) => b.name === p.name);
+      return {
+        name: p.name!,
+        role: p.role ?? "",
+        line: p.line ?? "",
+        photo: p.photoUrl ? `${p.photoUrl}?w=1200&auto=format` : (known?.photo ?? ""),
+        photoAlt: p.photoAlt ?? known?.photoAlt ?? "",
+      };
+    });
+  const address = strings(doc.address);
   return {
     heading: doc.heading,
     paragraphs,
-    team: (doc.team ?? []).filter((p) => filled(p.name)).map((p) => ({ name: p.name!, role: p.role ?? "" })),
-    facts: (doc.facts ?? [])
-      .filter((f) => filled(f.label) && filled(f.value))
-      .map((f) => ({ label: f.label!, value: f.value! })),
-    availabilityHeading: doc.availabilityHeading ?? "",
-    availabilityText: doc.availabilitySubtext ?? "",
+    people: people.length ? people : builtIn.studio.people,
+    address: address.length ? address : builtIn.studio.address,
+    phone: filled(doc.phone) ? doc.phone : builtIn.studio.phone,
+    hours: filled(doc.hours) ? doc.hours : builtIn.studio.hours,
   };
 }
 
-export async function getServices(): Promise<Service[]> {
-  const docs = await fromSanity<{ title: string; description: string; tags?: string[] }[]>(SERVICES_QUERY);
-  if (!docs?.length) return builtIn.services;
-  return docs.map((d) => ({ title: d.title, description: d.description, tags: strings(d.tags) }));
+export async function getPrices(): Promise<Price[]> {
+  const docs = await fromSanity<{ title: string; from: string; description: string }[]>(PRICES_QUERY);
+  if (!docs?.length) return builtIn.prices;
+  return docs.map((d) => ({ title: d.title, from: d.from, description: d.description }));
 }
 
-export async function getProcess(): Promise<Step[]> {
-  const docs = await fromSanity<{ title: string; duration?: string; description: string }[]>(PROCESS_QUERY);
-  if (!docs?.length) return builtIn.process;
-  return docs.map((d) => ({ title: d.title, duration: d.duration ?? "", description: d.description }));
-}
-
-type SanityCaseStudy = Omit<CaseStudy, "poster" | "services" | "results" | "accent"> & {
+type SanityCaseStudy = Omit<CaseStudy, "poster" | "services" | "accent" | "result"> & {
   accentColor?: string;
   services?: string[];
-  results?: { value?: string; label?: string }[];
+  result?: string;
   posterKind?: string;
   inkOne?: string;
   inkTwo?: string;
@@ -86,7 +90,7 @@ function toCaseStudy(d: SanityCaseStudy, i: number): CaseStudy {
   let two = inks.includes(d.inkTwo as Ink) ? (d.inkTwo as Ink) : "black";
   if (two === one) two = one === "black" ? "pink" : "black";
   const words = strings(d.posterWords);
-  // Other colourways for the series: the same two inks swapped around, then with black or blue
+  // Other colourways for the proofs: the same two inks swapped around, then with black or blue
   const others = inks.filter((k) => k !== one && k !== two);
   const series: [Ink, Ink][] = [
     [others[0], two],
@@ -96,20 +100,20 @@ function toCaseStudy(d: SanityCaseStudy, i: number): CaseStudy {
     ...d,
     sector: d.sector ?? "",
     year: d.year ?? "",
-    challenge: d.challenge ?? "",
-    approach: d.approach ?? "",
-    outcome: d.outcome ?? "",
+    result: d.result ?? "",
     services: strings(d.services),
-    results: (d.results ?? []).filter((r) => filled(r.value) && filled(r.label)).map((r) => ({ value: r.value!, label: r.label! })),
     accent: /^#[0-9a-fA-F]{6}$/.test(d.accentColor ?? "") ? d.accentColor! : accents[i % accents.length],
     poster: { kind, inks: [one, two], words: words.length ? words.slice(0, 2) : [d.client], series },
   };
 }
 
+/** Three at most: the site shows a few projects properly rather than a grid of them */
+export const MAX_CASE_STUDIES = 3;
+
 export async function getCaseStudies(): Promise<CaseStudy[]> {
   const docs = await fromSanity<SanityCaseStudy[]>(CASE_STUDIES_QUERY);
   if (!docs?.length) return builtIn.caseStudies;
-  return docs.map(toCaseStudy);
+  return docs.slice(0, MAX_CASE_STUDIES).map(toCaseStudy);
 }
 
 export async function getCaseStudy(slug: string) {

@@ -27,7 +27,7 @@ export function checkEnquiry(e: Enquiry): EnquiryErrors {
   if (e.budget && !budgets.includes(e.budget)) errors.budget = "Please pick one of the options.";
 
   const message = e.message.trim();
-  if (!message) errors.message = "Please tell us a little about the project.";
+  if (!message) errors.message = "Please tell us a little about what you need.";
   else if (message.length < limits.messageMin) errors.message = "A sentence or two more would help us reply properly.";
   else if (message.length > limits.message) errors.message = `Please keep it under ${limits.message} characters; we can talk through the rest.`;
 

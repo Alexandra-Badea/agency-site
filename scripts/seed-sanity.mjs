@@ -1,6 +1,7 @@
 /*
  * Loads the built-in content (lib/content.ts) into Sanity, so the studio starts with everything
- * the site already shows.
+ * the site already shows. Run it with --replace once after the two-person rework: it clears out the
+ * old agency's case studies, services and process steps.
  *
  *   pnpm seed             adds or updates the documents (fixed ids, so running it twice is safe)
  *   pnpm seed --replace   also deletes older documents of these types first
@@ -11,26 +12,26 @@
  */
 import { createClient } from "next-sanity";
 
-import { about, caseStudies, hero, process as steps, services } from "../lib/content.ts";
+import { caseStudies, hero, prices, studio } from "../lib/content.ts";
 
 const replace = process.argv.includes("--replace");
 const slugify = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const key = (i) => `k${i}`;
 
+// The photos stay in the site's own files (public/studio/) until real ones are uploaded in the studio
 const docs = [
-  { _id: "hero", _type: "hero", headline: hero.headline, accentWord: hero.accent, subheadline: hero.subheadline, availability: hero.availability },
+  { _id: "hero", _type: "hero", headline: hero.headline, intro: hero.intro },
   {
     _id: "about",
     _type: "about",
-    heading: about.heading,
-    paragraphs: about.paragraphs,
-    team: about.team.map((p, i) => ({ _key: key(i), _type: "person", ...p })),
-    facts: about.facts.map((f, i) => ({ _key: key(i), _type: "fact", ...f })),
-    availabilityHeading: about.availabilityHeading,
-    availabilitySubtext: about.availabilityText,
+    heading: studio.heading,
+    paragraphs: studio.paragraphs,
+    people: studio.people.map((p, i) => ({ _key: key(i), _type: "person", name: p.name, role: p.role, line: p.line })),
+    address: studio.address,
+    phone: studio.phone,
+    hours: studio.hours,
   },
-  ...services.map((s, i) => ({ _id: `service-${slugify(s.title)}`, _type: "service", ...s, order: i + 1 })),
-  ...steps.map((s, i) => ({ _id: `step-${i + 1}`, _type: "step", ...s, order: i + 1 })),
+  ...prices.map((p, i) => ({ _id: `service-${slugify(p.title)}`, _type: "service", ...p, order: i + 1 })),
   ...caseStudies.map((c, i) => ({
     _id: `caseStudy-${c.slug}`,
     _type: "caseStudy",
@@ -40,12 +41,10 @@ const docs = [
     title: c.title,
     year: c.year,
     services: c.services,
-    summary: c.summary,
     order: i + 1,
-    challenge: c.challenge,
-    approach: c.approach,
-    outcome: c.outcome,
-    results: c.results.map((r, j) => ({ _key: key(j), _type: "result", ...r })),
+    problem: c.problem,
+    made: c.made,
+    result: c.result,
     accentColor: c.accent,
     posterKind: c.poster.kind,
     inkOne: c.poster.inks[0],
@@ -73,7 +72,8 @@ const client = createClient({ projectId, dataset, token, apiVersion: "2026-06-10
 const tx = client.transaction();
 
 if (replace) {
-  // Everything of these types except what's about to be written, drafts included ("process" was the old name for steps)
+  // Everything of these types except what's about to be written, drafts included. "step" and "process"
+  // were the old process section, which the site no longer has.
   const keep = new Set(docs.map((d) => d._id));
   const old = await client.fetch(`*[_type in ["hero", "about", "service", "step", "process", "caseStudy"]]._id`);
   const stale = old.filter((id) => !keep.has(id.replace(/^drafts\./, "")) || id.startsWith("drafts."));

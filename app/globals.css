@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Nova Studio: near-black, warm bone text and one acid lime accent.
+ * Nova: near-black, warm bone text and one acid lime accent.
  * Archivo Black for display, Instrument Sans for everything you read.
  */
 @theme {
@@ -211,6 +211,150 @@
 }
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(14px); }
+}
+
+/* ── The poster wall: a film of still frames, held on screen while the section scrolls past ── */
+.wall { position: relative; height: 100lvh; background: #2a2620; }
+.wall[data-film="on"] { height: 500lvh; }
+.wall-stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+.wall-still,
+.wall-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wall-canvas { opacity: 0; }
+.wall[data-drawn="true"] .wall-canvas { opacity: 1; }
+.wall[data-drawn="true"] .wall-still { visibility: hidden; }
+/* Shade behind the words: down the left on wide screens, along the bottom on phones */
+.wall-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(10 10 10 / 0.55), transparent 9rem),
+    linear-gradient(to right, rgb(10 10 10 / 0.78), rgb(10 10 10 / 0.42) 30%, transparent 46%);
+}
+/* Lined up with the page's edge, not the centred column, so the words can be measured against the posters */
+.wall-words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding-inline: clamp(1.25rem, 4vw, 3.75rem);
+  pointer-events: none;
+}
+.wall-beat {
+  grid-area: 1 / 1;
+  max-width: min(36vw, 34rem);
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.45);
+}
+.wall-beat a { pointer-events: auto; }
+/* Beside the posters, the words stop short of the first one (the script measures where it is) */
+.wall-last,
+.wall-line { max-width: min(34rem, calc(var(--clear, 36vw) - clamp(1.25rem, 4vw, 3.75rem) - 2rem)); }
+#wall-title { font-size: clamp(2.1rem, 3.9vw, 4.4rem); }
+.wall-line { font-size: clamp(2rem, 3.8vw, 4.4rem); }
+/* Without the film (no script, or motion off) only the first line and the newest project show */
+.wall:not([data-film="on"]) .wall-beat[data-beat="2"],
+.wall:not([data-film="on"]) .wall-beat[data-beat="4"] { display: none; }
+.wall[data-film="on"] .wall-beat:not([data-beat="0"]) { opacity: 0; visibility: hidden; }
+/* With no film (motion off, or no script) the headline and the newest project stand one above the other */
+.wall:not([data-film="on"]) .wall-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: safe center;
+  gap: 2.5rem;
+  padding-block: 6rem 3rem;
+}
+.wall:not([data-film="on"]) #wall-title {
+  font-size: clamp(1.5rem, 2.2vw, 2.7rem);
+  max-width: min(34rem, calc(var(--clear, 36vw) - clamp(1.25rem, 4vw, 3.75rem) - 2rem));
+}
+.wall-hotspot {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.wall[data-film="still"] .wall-hotspot,
+.wall-hotspot[data-live="true"] { pointer-events: auto; }
+.wall-hotspot:focus-visible { outline-offset: 6px; }
+.wall-caption {
+  position: absolute;
+  right: clamp(1.25rem, 4vw, 3.75rem);
+  bottom: calc(1.6rem + (100lvh - 100svh));
+  margin: 0;
+  color: rgb(240 237 232 / 0.85);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+}
+.wall:not([data-film="on"]) .wall-caption,
+.wall:not([data-film="on"]) .wall-hint { display: none; }
+.wall-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.6rem + (100lvh - 100svh));
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--color-bone);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.wall-hint::after { content: ""; width: 1px; height: 2.25rem; background: linear-gradient(var(--color-lime), transparent); }
+.wall-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100lvh - 100svh);
+  height: 2px;
+  background: rgb(240 237 232 / 0.12);
+}
+.wall-progress span {
+  position: absolute;
+  inset: 0;
+  background: var(--color-lime);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.wall:not([data-film="on"]) .wall-progress { display: none; }
+
+/* Phones held upright: the poster takes the middle, the words sit along the bottom */
+@media (max-aspect-ratio: 20/21) {
+  .wall-scrim {
+    background:
+      linear-gradient(to bottom, rgb(10 10 10 / 0.55), transparent 8rem),
+      linear-gradient(to top, rgb(10 10 10 / 0.88), rgb(10 10 10 / 0.6) 30%, transparent 46%);
+  }
+  .wall-words { align-items: end; padding-bottom: calc(3.4rem + (100lvh - 100svh)); }
+  .wall-beat,
+  .wall-last,
+  .wall-line { max-width: 34rem; }
+  #wall-title { font-size: clamp(1.85rem, 7.6vw, 3rem); }
+  .wall-line { font-size: clamp(2rem, 9vw, 3.4rem); }
+  .wall-last .display { font-size: clamp(2rem, 9vw, 3.2rem); }
+  .wall-last .btn { margin-top: 1.25rem; }
+  .wall:not([data-film="on"]) .wall-words { justify-content: flex-end; gap: 1.75rem; padding-bottom: calc(2rem + (100lvh - 100svh)); }
+  .wall:not([data-film="on"]) #wall-title { max-width: 34rem; font-size: clamp(1.7rem, 7vw, 2.6rem); }
+  /* No room for both on a phone: the headline stays for screen readers only */
+  .wall[data-film="still"] .wall-beat[data-beat="0"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wall-caption { left: clamp(1.25rem, 4vw, 3.75rem); right: auto; }
+  .wall-hint { display: none; }
 }
 
 /* ── Work covers: posters floating over the client's colour ── */
@@ -466,3 +610,11 @@
   80% { clip-path: inset(70% 0 10% 0); transform: translateX(-0.04em); }
   86% { clip-path: inset(48% 0 35% 0); transform: translateX(0.05em); }
 }
+
+/* ── Lenis, the poster wall's smooth scroll ── */
+html.lenis,
+html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+/* Lenis does the smoothing; the browser's own smooth scrolling would fight it */
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }

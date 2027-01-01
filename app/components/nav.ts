@@ -1,7 +1,7 @@
 export const navLinks = [
   { href: "/#work", label: "Work" },
-  { href: "/#services", label: "Services" },
-  { href: "/#about", label: "About" },
-  { href: "/#process", label: "Process" },
+  { href: "/#offcuts", label: "Offcuts" },
+  { href: "/#studio", label: "Studio" },
+  { href: "/#prices", label: "Prices" },
   { href: "/#contact", label: "Contact" },
 ];

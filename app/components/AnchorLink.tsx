@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
 
+import { smoothScroll } from "@/lib/smooth-scroll";
+
 /**
  * A link to a section of the home page ("/#contact"). On the home page it scrolls there itself, so it
  * works every time, even when the address already ends in that #section. From other pages it's a
@@ -24,7 +26,11 @@ export function AnchorLink({ href, onClick, ...props }: Omit<ComponentProps<type
         if (!target || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
         const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        // The poster wall's smooth scroll does the jump when it's running, so the two don't fight
+        const lenis = smoothScroll();
+        // (Lenis keeps the page's scroll-padding-top, so the header doesn't cover the section)
+        if (lenis) lenis.scrollTo(target, { duration: 1.4 });
+        else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
         history.replaceState(history.state, "", `#${id}`);
         // Keyboard and screen reader users continue from the section they jumped to
         if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");

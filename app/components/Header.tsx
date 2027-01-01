@@ -66,7 +66,7 @@ export function Header() {
         } ${scrolled && !open ? "border-b border-line bg-night/80 backdrop-blur-xl" : "border-b border-transparent"}`}
       >
         <div className={`wrap flex items-center gap-8 transition-[height] duration-500 ease-out-expo ${scrolled ? "h-16" : "h-20 md:h-24"}`}>
-          <Link href="/" className="relative z-[71] mr-auto" aria-label="Nova Studio, home" onClick={() => setOpen(false)}>
+          <Link href="/" className="relative z-[71] mr-auto" aria-label="Nova, home" onClick={() => setOpen(false)}>
             <Logo />
           </Link>
           <nav aria-label="Main" className="hidden lg:block">
@@ -81,7 +81,7 @@ export function Header() {
             </ul>
           </nav>
           <AnchorLink href="/#contact" className="btn btn-lime hidden min-h-11 px-5 text-[0.75rem] sm:inline-flex">
-            Start a project
+            Write to us
           </AnchorLink>
           <button
             ref={button}
@@ -126,9 +126,9 @@ export function Header() {
           </ul>
           <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
             <AnchorLink href="/#contact" onClick={() => setOpen(false)} className="btn btn-lime">
-              Start a project <Arrow />
+              Write to us <Arrow />
             </AnchorLink>
-            <p className="label">Berlin · 52°N</p>
+            <p className="label">Hackney, London E8</p>
           </div>
         </nav>
       </div>

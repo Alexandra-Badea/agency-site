@@ -12,7 +12,7 @@ import { Poster } from "@/app/components/Poster";
 import { SkipLink } from "@/app/components/SkipLink";
 import { Tilt } from "@/app/components/Tilt";
 import type { Ink } from "@/lib/content";
-import { getCaseStudies, getCaseStudy } from "@/lib/data";
+import { getCaseStudies, getCaseStudy, getStudio } from "@/lib/data";
 
 export const revalidate = 60;
 
@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { study } = found;
   return {
     title: `${study.client}: ${study.title}`,
-    description: study.summary,
-    openGraph: { title: `${study.client} · Nova Studio`, description: study.summary },
+    description: study.problem,
+    openGraph: { title: `${study.client} · Nova`, description: study.problem },
   };
 }
 
@@ -47,13 +47,12 @@ export default async function CaseStudyPage({ params }: Props) {
   const found = await getCaseStudy((await params).slug);
   if (!found) notFound();
   const { study, next, index, total } = found;
-  const all = await getCaseStudies();
+  const [all, studio] = await Promise.all([getCaseStudies(), getStudio()]);
 
   const story = [
-    { label: "The brief", text: study.challenge },
-    { label: "What we did", text: study.approach },
-    { label: "What changed", text: study.outcome },
-  ].filter((s) => s.text);
+    { label: "What we made", text: study.made, quiet: false },
+    { label: "The result", text: study.result || "Nothing to report yet.", quiet: !study.result },
+  ];
 
   const meta = [
     { label: "Client", value: study.sector ? `${study.client}, ${study.sector.charAt(0).toLowerCase()}${study.sector.slice(1)}` : study.client },
@@ -96,7 +95,10 @@ export default async function CaseStudyPage({ params }: Props) {
               </h1>
               <div className="fade-in mt-10 grid gap-8 md:mt-14 lg:grid-cols-12" style={{ ["--d" as string]: "450ms" } as React.CSSProperties}>
                 <p className="text-[clamp(1.5rem,2.8vw,2.4rem)] font-medium leading-[1.2] tracking-[-0.015em] lg:col-span-7">{study.title}</p>
-                <p className="max-w-[46ch] text-[1.05rem] leading-relaxed text-mute lg:col-span-4 lg:col-start-9">{study.summary}</p>
+                <div className="lg:col-span-4 lg:col-start-9">
+                  <p className="label text-lime">The problem</p>
+                  <p className="mt-3 max-w-[46ch] text-[1.15rem] leading-relaxed text-bone/90">{study.problem}</p>
+                </div>
               </div>
               {meta.length > 0 && (
                 <dl className="fade-in mt-14 grid border-t border-line sm:grid-cols-3" style={{ ["--d" as string]: "550ms" } as React.CSSProperties}>
@@ -129,37 +131,19 @@ export default async function CaseStudyPage({ params }: Props) {
                       </h2>
                     </div>
                   </div>
-                  <p className="sd-up text-[clamp(1.2rem,2vw,1.7rem)] leading-[1.5] text-bone/90 lg:col-span-7 lg:col-start-6">{s.text}</p>
+                  <p className={`sd-up text-[clamp(1.2rem,2vw,1.7rem)] leading-[1.5] lg:col-span-7 lg:col-start-6 ${s.quiet ? "text-mute" : "text-bone/90"}`}>{s.text}</p>
                 </section>
               ))}
             </div>
-          )}
-
-          {study.results.length > 0 && (
-            <section className="border-y border-line bg-coal" aria-labelledby="results-title">
-              <div className="wrap py-20 md:py-28">
-                <h2 id="results-title" className="eyebrow">
-                  The results
-                </h2>
-                <ul className={`mt-12 grid gap-12 ${study.results.length > 1 ? "md:grid-cols-2" : ""} ${study.results.length > 2 ? "lg:grid-cols-3" : ""}`}>
-                  {study.results.map((r) => (
-                    <li key={r.label} className="sd-up">
-                      <p className="display text-[clamp(4.5rem,12vw,10rem)] leading-[0.85] tracking-[-0.04em] text-lime">{r.value}</p>
-                      <p className="mt-5 max-w-[26ch] text-[1.15rem] text-bone/85">{r.label}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
           )}
 
           {!study.coverImageUrl && (
             <section className="wrap py-24 md:py-32" aria-labelledby="series-title">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <h2 id="series-title" className="display text-[clamp(2rem,4vw,3.5rem)] tracking-[-0.025em]">
-                  The poster series
+                  The proofs
                 </h2>
-                <p className="max-w-[40ch] text-mute">Printed on the studio&apos;s risograph in two inks, the way every Nova project starts.</p>
+                <p className="max-w-[40ch] text-mute">Every project starts as a poster on our risograph. These are the colourways we tried first.</p>
               </div>
               <ul className="mt-12 grid gap-6 sm:grid-cols-3">
                 {series.map((inks, i) => (
@@ -178,9 +162,6 @@ export default async function CaseStudyPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-16 max-w-[70ch] border-l-2 border-lime pl-6 text-[0.95rem] leading-relaxed text-mute">
-                {study.client} is a made-up client, like Nova Studio itself. The brief, the work and the numbers are part of a portfolio piece.
-              </p>
             </section>
           )}
         </article>
@@ -207,7 +188,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
         <CtaBanner />
       </main>
-      <Footer work={all} />
+      <Footer work={all} studio={studio} />
     </>
   );
 }

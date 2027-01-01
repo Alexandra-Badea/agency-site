@@ -94,10 +94,10 @@ function shapes(kind: PosterKind, id: string, a: string, b: string, dots: (ink: 
           <>
             <rect x={132} y={168} width={136} height={56} rx={4} fill="none" stroke={b} strokeWidth={6} />
             <text x={200} y={205} textAnchor="middle" fontSize={24} fill={b} style={{ fontFamily: "var(--font-archivo), sans-serif", fontWeight: 800, fontStretch: "125%", letterSpacing: "0.06em" }}>
-              OFFEN
+              OPEN
             </text>
             <text x={34} y={58} fontSize={17} fill={b} style={{ fontFamily: "var(--font-archivo), sans-serif", fontWeight: 700, fontStretch: "125%", letterSpacing: "0.08em" }}>
-              Nº 44
+              Nº 11
             </text>
             <text x={366} y={58} textAnchor="end" fontSize={17} fill={b} style={{ fontFamily: "var(--font-archivo), sans-serif", fontWeight: 700, fontStretch: "125%", letterSpacing: "0.08em" }}>
               24 H

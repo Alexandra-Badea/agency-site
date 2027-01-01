@@ -1,46 +1,41 @@
-import { caseStudies, type CaseStudy } from "@/lib/content";
+import { caseStudies, studio as builtInStudio, type CaseStudy, type Studio } from "@/lib/content";
 
 import { AnchorLink } from "./AnchorLink";
-import { BerlinClock } from "./BerlinClock";
 import { Arrow } from "./Icons";
 import { Logo } from "./Logo";
 
 const columnsFor = (work: Pick<CaseStudy, "slug" | "client">[]) => [
+  { title: "Work", links: work.map((c) => ({ href: `/work/${c.slug}`, label: c.client })) },
   {
     title: "Studio",
     links: [
-      { href: "/#about", label: "About" },
-      { href: "/#services", label: "Services" },
-      { href: "/#process", label: "Process" },
-    ],
-  },
-  { title: "Work", links: work.map((c) => ({ href: `/work/${c.slug}`, label: c.client })) },
-  {
-    title: "Contact",
-    links: [
-      { href: "/#contact", label: "Start a project" },
-      { href: "/#contact", label: "Say hello" },
+      { href: "/#offcuts", label: "Offcuts" },
+      { href: "/#studio", label: "Who we are" },
+      { href: "/#prices", label: "Prices" },
+      { href: "/#contact", label: "Write to us" },
     ],
   },
 ];
 
-export function Footer({ work = caseStudies }: { work?: Pick<CaseStudy, "slug" | "client">[] }) {
+export function Footer({ work = caseStudies, studio = builtInStudio }: { work?: Pick<CaseStudy, "slug" | "client">[]; studio?: Studio }) {
   const columns = columnsFor(work);
   return (
     <footer className="relative overflow-hidden border-t border-line pt-20 md:pt-28">
       <div className="wrap relative grid gap-14 md:grid-cols-12">
         <div className="md:col-span-5">
           <Logo className="text-[2rem]" />
-          <p className="mt-5 max-w-[34ch] text-mute">A creative studio building brands that move culture. Based in Berlin, working across Europe.</p>
-          <p className="mt-8 flex items-center gap-3 text-[0.9rem]">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime/60 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-lime" />
-            </span>
-            <span className="text-mute">Berlin</span> <BerlinClock />
-          </p>
+          <p className="mt-5 max-w-[34ch] text-mute">Posters, identities and websites. Two of us, in Hackney.</p>
+          <address className="mt-8 grid gap-1 text-[0.95rem] not-italic leading-relaxed text-bone/85">
+            <span>Nova</span>
+            {studio.address.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+            <a href={`tel:+44${studio.phone.replace(/\D/g, "").replace(/^0/, "")}`} className="link-draw mt-2 w-fit hover:text-lime">
+              {studio.phone}
+            </a>
+          </address>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:col-span-7">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-10 md:col-span-6 md:col-start-7">
           {columns.map((c) => (
             <div key={c.title}>
               <h2 className="label">{c.title}</h2>
@@ -66,14 +61,8 @@ export function Footer({ work = caseStudies }: { work?: Pick<CaseStudy, "slug" |
       />
 
       <div className="wrap relative flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line py-7 text-[0.85rem] text-mute">
-        <p>© 2026 Nova Studio</p>
-        <p className="max-w-[60ch]">
-          A made-up studio with made-up clients. Designed and built by{" "}
-          <a href="https://pagesbyalexa.com" className="link-draw text-bone hover:text-lime">
-            Pages by Alexa
-          </a>
-          .
-        </p>
+        <p>© 2026 Nova · Mira Voss &amp; Sam Okafor</p>
+        <p>{studio.hours}</p>
         <a href="#main" className="link-draw inline-flex items-center gap-2 text-bone hover:text-lime">
           Back to top <Arrow dir="up" />
         </a>

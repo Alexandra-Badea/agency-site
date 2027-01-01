@@ -9,7 +9,7 @@ import { Arrow } from "./Icons";
 type Status =
   | { state: "idle" }
   | { state: "sending" }
-  | { state: "sent"; name: string }
+  | { state: "sent"; name: string; email: string }
   | { state: "error"; message: string };
 
 const empty: Enquiry = { name: "", email: "", company: "", budget: "", message: "" };
@@ -67,7 +67,7 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setStatus({ state: "sent", name: values.name.trim().split(/\s+/)[0] });
+        setStatus({ state: "sent", name: values.name.trim().split(/\s+/)[0], email: values.email.trim() });
         setValues(empty);
         requestAnimationFrame(() => done.current?.focus());
         return;
@@ -88,13 +88,12 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
   if (status.state === "sent") {
     return (
       <div ref={done} tabIndex={-1} className="border border-lime/30 p-8 outline-none sm:p-12" role="status">
-        <p className="eyebrow">Message sent</p>
+        <p className="eyebrow">Sent</p>
         <p className="display mt-6 text-[clamp(2.5rem,6vw,4.5rem)]">
           Thanks, <span className="text-lime">{status.name}.</span>
         </p>
         <p className="mt-6 max-w-[46ch] text-[1.05rem] leading-relaxed text-mute">
-          Nova Studio is made up, but your message is real and it has reached Alexa, who designed and built this site.
-          She&apos;ll write back to the address you gave.
+          It&apos;s in our inbox. One of us will write back to {status.email} within two working days, usually sooner.
         </p>
         <button type="button" className="btn btn-line mt-10" onClick={() => setStatus({ state: "idle" })}>
           Send another
@@ -135,7 +134,7 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
 
       <fieldset className="min-w-0">
         <legend className={labelClass}>
-          Budget range <span className="normal-case tracking-normal text-mute">(optional)</span>
+          Roughly what you can spend <span className="normal-case tracking-normal text-mute">(optional)</span>
         </legend>
         <div className="mt-4 flex flex-wrap gap-2">
           {budgets.map((b) => (
@@ -152,9 +151,9 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
 
       <div className="min-w-0">
         <label htmlFor="message" className={labelClass}>
-          Tell us about your project
+          What do you want to say?
         </label>
-        <textarea id="message" name="message" rows={5} value={values.message} onChange={set("message")} maxLength={limits.message} aria-invalid={!!errors.message} aria-describedby={describedBy("message", "message-hint")} placeholder="What are you trying to achieve? What's the timeline?" className={`${fieldClass} resize-y`} />
+        <textarea id="message" name="message" rows={5} value={values.message} onChange={set("message")} maxLength={limits.message} aria-invalid={!!errors.message} aria-describedby={describedBy("message", "message-hint")} placeholder="What it is, who it's for, and when you need it" className={`${fieldClass} resize-y`} />
         <p id="message-hint" className="sr-only">
           At least {limits.messageMin} characters.
         </p>
@@ -169,7 +168,7 @@ export function ContactForm({ budgets }: { budgets: string[] }) {
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <button type="submit" className="btn btn-lime" disabled={status.state === "sending"}>
-          {status.state === "sending" ? "Sending…" : "Send brief"}
+          {status.state === "sending" ? "Sending…" : "Send"}
           <Arrow />
         </button>
         <p aria-live="polite" className="min-w-0 flex-1 text-[0.95rem]">
