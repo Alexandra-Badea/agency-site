@@ -33,7 +33,7 @@ Nachtlicht, Nordnacht and Velo Kollektiv are gone, with every number the old cas
 
 - The label was going to be Low Tide Records, but [Low Tide Recordings](https://www.discogs.com/release/13766047-Dubzta-All-Alone-EP) is a real UK label, so it's Slack Water Records (no results).
 - Kiln Street Cinema and Spoke & Mend: no results.
-- **Nova Studio is a real name in the UK.** [hellonovastudio.com](https://hellonovastudio.com/) is a UK design studio for small businesses, and there's a Nova Studio Digital Limited in London E17 on Companies House. The site now calls itself just "Nova" and claims no company registration, but a London design studio called Nova could still be mistaken for them. Renaming (and the subdomain with it) is the only full fix; it's Alexa's call.
+- **Nova Studio is a real name in the UK.** [hellonovastudio.com](https://hellonovastudio.com/) is a UK design studio for small businesses, and there's a Nova Studio Digital Limited in London E17 on Companies House. The site calls itself just "Nova" and claims no company registration. Alexa decided on 1 Jan 2027 to keep "Nova" and the nova.pagesbyalexa.com subdomain.
 
 ## The opening
 
